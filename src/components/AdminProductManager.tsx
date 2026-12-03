@@ -358,7 +358,6 @@ export default function AdminProductManager({
         };
 
         await onProductUpdated(updated);
-        showNotification(`"${nameBn}" পণ্যটির তথ্য সফলভাবে ফায়ারবেসে আপডেট করা হয়েছে!`);
         resetForm();
       } else {
         // Create new product
@@ -382,7 +381,6 @@ export default function AdminProductManager({
         };
 
         await onProductCreated(newProd);
-        showNotification(`"${nameBn}" নতুন পণ্যটি সফলভাবে ফায়ারবেস সংগ্রহশালায় যুক্ত করা হয়েছে!`);
         resetForm();
       }
     } catch (err) {
@@ -399,7 +397,6 @@ export default function AdminProductManager({
     setIsDeleting(true);
     try {
       await onProductDeleted(productToDelete.id, productToDelete.nameBn);
-      showNotification(`"${productToDelete.nameBn}" পণ্যটি সফলভাবে মুছে ফেলা হয়েছে!`);
       if (editingProdId === productToDelete.id) {
         resetForm();
       }
@@ -413,30 +410,30 @@ export default function AdminProductManager({
   };
 
   return (
-    <div className="space-y-10 font-sans">
+    <div className="space-y-8 font-sans">
       
       {/* Top Anchor & Mode Indicator Banner */}
       <div ref={formTopRef} id="admin-product-form-top">
         {editingProdId ? (
-          <div className="bg-amber-50 border-2 border-[#d4a762] rounded-2xl p-4 md:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
+          <div className="bg-[#d4a762]/10 border border-[#d4a762]/45 rounded-2xl p-4 md:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-[#d4a762] text-stone-900 flex items-center justify-center shrink-0 font-black">
+              <div className="h-10 w-10 rounded-xl bg-[#d4a762] text-[#09090B] flex items-center justify-center shrink-0 font-black">
                 <Edit2 className="w-5 h-5" />
               </div>
               <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-[#916727] bg-[#d4a762]/20 px-2 py-0.5 rounded">
+                <span className="text-[10px] font-black uppercase tracking-wider text-[#fdbf5e] bg-[#d4a762]/20 px-2 py-0.5 rounded">
                   Edit Mode সচল আছে
                 </span>
-                <h5 className="text-base md:text-lg font-black text-stone-900 mt-0.5">
-                  সংশোধন করা হচ্ছে: <span className="text-[#a0712b]">{nameBn || nameEn}</span>
+                <h5 className="text-base md:text-lg font-black text-white mt-0.5">
+                  সংশোধন করা হচ্ছে: <span className="text-[#fdbf5e]">{nameBn || nameEn}</span>
                 </h5>
-                <p className="text-xs text-stone-600">পরিবর্তন সম্পন্ন করার পর নিচের "আপডেট সংরক্ষণ করুন" বাটনে ক্লিক করুন।</p>
+                <p className="text-xs text-stone-400">পরিবর্তন সম্পন্ন করার পর নিচের "আপডেট সংরক্ষণ করুন" বাটনে ক্লিক করুন।</p>
               </div>
             </div>
             <button
               type="button"
               onClick={handleCancelEdit}
-              className="bg-white hover:bg-stone-100 text-stone-700 px-4 py-2 rounded-xl text-xs font-bold border border-stone-300 transition-colors shrink-0 cursor-pointer"
+              className="bg-white/[0.06] hover:bg-white/[0.12] text-stone-200 px-4 py-2 rounded-xl text-xs font-bold border border-white/[0.1] transition-colors shrink-0 cursor-pointer"
             >
               সংশোধন বাতিল (Cancel)
             </button>
@@ -445,24 +442,24 @@ export default function AdminProductManager({
       </div>
 
       {/* 1. ADD / EDIT PRODUCT FORM CARD */}
-      <div className="bg-[#fcfaf5] p-4 sm:p-6 md:p-8 rounded-2xl border border-stone-200 shadow-xs">
-        <div className="flex items-center justify-between gap-3 mb-6 pb-4 border-b border-stone-200">
+      <div className="bg-[#111318] p-4 sm:p-6 md:p-8 rounded-2xl border border-white/[0.08]">
+        <div className="flex items-center justify-between gap-3 mb-6 pb-4 border-b border-white/[0.08]">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-[#d4a762]/20 text-[#966b2a] flex items-center justify-center border border-[#d4a762]/30">
+            <div className="h-10 w-10 rounded-xl bg-[#d4a762]/15 text-[#fdbf5e] flex items-center justify-center border border-[#d4a762]/30">
               {editingProdId ? <Edit2 className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
             </div>
             <div>
-              <h5 className="text-lg md:text-xl font-black text-stone-900">
+              <h5 className="text-lg md:text-xl font-black text-white">
                 {editingProdId ? 'পণ্য সংশোধন ও আপডেট ফরম' : 'নতুন পণ্য / ফার্নিচার যুক্ত করুন'}
               </h5>
-              <p className="text-xs text-stone-500">
+              <p className="text-xs text-stone-400">
                 ছবি আপলোড করুন এবং পণ্যের বিবরণ বাংলায় ও ইংরেজিতে সহজে ইনপুট করুন
               </p>
             </div>
           </div>
 
           <div className="hidden sm:block text-right">
-            <span className="text-[11px] font-mono text-stone-500 bg-white px-3 py-1 rounded-full border border-stone-200">
+            <span className="text-[11px] font-mono tabular-nums text-stone-300 bg-[#161920] px-3 py-1.5 rounded-full border border-white/[0.08]">
               মোট পণ্য: {products.length}
             </span>
           </div>
@@ -470,22 +467,22 @@ export default function AdminProductManager({
 
         <form onSubmit={handleSubmit} className="space-y-6">
           
-          {/* IMAGE UPLOAD SECTION - ULTRA USER FRIENDLY */}
-          <div className="bg-white p-4 sm:p-6 rounded-2xl border-2 border-stone-200 shadow-3xs space-y-4">
+          {/* IMAGE UPLOAD SECTION */}
+          <div className="bg-[#161920] p-4 sm:p-6 rounded-2xl border border-white/[0.08] space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <label className="text-xs font-black text-stone-900 uppercase tracking-wide flex items-center gap-1.5 font-sans">
-                  <Camera className="w-4 h-4 text-[#b88c47]" />
+                <label className="text-xs font-black text-white uppercase tracking-wide flex items-center gap-1.5 font-sans">
+                  <Camera className="w-4 h-4 text-[#fdbf5e]" />
                   <span>পণ্যের ছবি আপলোড (Product Image Upload) *</span>
                 </label>
-                <p className="text-[11px] text-stone-500">
+                <p className="text-[11px] text-stone-400">
                   মোবাইল ফোন বা কম্পিউটার থেকে সরাসরি ছবি সিলেক্ট করুন। কোনো লিংক কপি করার প্রয়োজন নেই।
                 </p>
               </div>
 
               {primaryImgUrl && (
-                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full inline-flex items-center gap-1 w-max">
-                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                <span className="text-[10px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 rounded-full inline-flex items-center gap-1 w-max">
+                  <Check className="w-3.5 h-3.5 text-emerald-400" />
                   ছবি সংযুক্ত আছে
                 </span>
               )}
@@ -496,7 +493,7 @@ export default function AdminProductManager({
               
               {/* Primary Image Preview Box */}
               <div className="md:col-span-5">
-                <div className="relative rounded-2xl overflow-hidden border-2 border-dashed border-stone-300 bg-stone-50 h-52 sm:h-56 flex flex-col items-center justify-center group hover:border-[#d4a762] transition-colors">
+                <div className="relative rounded-2xl overflow-hidden border-2 border-dashed border-white/[0.14] bg-[#09090B] h-52 sm:h-56 flex flex-col items-center justify-center group hover:border-[#d4a762] transition-colors">
                   {primaryImgUrl ? (
                     <>
                       <img 
@@ -506,13 +503,13 @@ export default function AdminProductManager({
                         style={{ imageRendering: '-webkit-optimize-contrast' }}
                         referrerPolicy="no-referrer"
                       />
-                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 p-2">
+                      <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 p-2">
                         <button
                           type="button"
                           onClick={() => fileInputRef.current?.click()}
-                          className="bg-white hover:bg-stone-100 text-stone-900 px-3 py-1.5 rounded-xl text-xs font-bold shadow-md cursor-pointer flex items-center gap-1"
+                          className="bg-[#161920] hover:bg-stone-800 text-white border border-white/15 px-3 py-1.5 rounded-xl text-xs font-bold shadow-md cursor-pointer flex items-center gap-1"
                         >
-                          <Camera className="w-3.5 h-3.5" />
+                          <Camera className="w-3.5 h-3.5 text-[#fdbf5e]" />
                           <span>ছবি বদলান</span>
                         </button>
                         <button
@@ -524,7 +521,7 @@ export default function AdminProductManager({
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
-                      <span className="absolute bottom-2 left-2 bg-black/75 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-md">
+                      <span className="absolute bottom-2 left-2 bg-black/80 backdrop-blur-xs text-[#fdbf5e] text-[10px] font-bold px-2 py-0.5 rounded-md border border-white/10">
                         মূল কভার ছবি
                       </span>
                     </>
@@ -533,17 +530,17 @@ export default function AdminProductManager({
                       onClick={() => fileInputRef.current?.click()}
                       className="cursor-pointer text-center p-4 flex flex-col items-center justify-center w-full h-full"
                     >
-                      <div className="h-12 w-12 rounded-full bg-[#d4a762]/10 text-[#a07434] flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                      <div className="h-12 w-12 rounded-full bg-[#d4a762]/15 text-[#fdbf5e] flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
                         <Upload className="w-6 h-6" />
                       </div>
-                      <p className="text-xs font-bold text-stone-700">ছবি সিলেক্ট করতে এখানে ট্যাপ করুন</p>
-                      <p className="text-[10px] text-stone-400 mt-1">ক্যামেরা বা গ্যালারি থেকে সরাসরি ছবি নির্বাচন করুন</p>
+                      <p className="text-xs font-bold text-stone-200">ছবি সিলেক্ট করতে এখানে ট্যাপ করুন</p>
+                      <p className="text-[10px] text-stone-500 mt-1">ক্যামেরা বা গ্যালারি থেকে সরাসরি ছবি নির্বাচন করুন</p>
                     </div>
                   )}
 
                   {/* Uploading progress spinner */}
                   {isUploading && (
-                    <div className="absolute inset-0 bg-black/70 backdrop-blur-xs flex flex-col items-center justify-center text-white z-20">
+                    <div className="absolute inset-0 bg-black/75 backdrop-blur-xs flex flex-col items-center justify-center text-white z-20">
                       <Loader2 className="w-8 h-8 text-[#d4a762] animate-spin mb-2" />
                       <span className="text-xs font-bold">ছবি ক্লাউডে আপলোড হচ্ছে...</span>
                     </div>
@@ -554,7 +551,6 @@ export default function AdminProductManager({
               {/* Upload Controls & Actions */}
               <div className="md:col-span-7 space-y-3">
                 <div className="flex flex-wrap gap-2.5">
-                  {/* Primary File Input */}
                   <input
                     ref={fileInputRef}
                     type="file"
@@ -567,13 +563,12 @@ export default function AdminProductManager({
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     disabled={isUploading}
-                    className="min-h-[44px] bg-gradient-to-r from-[#cf9d53] to-[#bfa042] hover:brightness-105 active:scale-98 text-white font-extrabold text-xs px-5 py-3 rounded-xl shadow-xs transition-all cursor-pointer inline-flex items-center gap-2"
+                    className="min-h-[44px] bg-gradient-to-r from-[#d4a762] to-[#b5843b] hover:brightness-110 active:scale-[0.98] text-[#09090B] font-black text-xs px-5 py-3 rounded-xl shadow-xs transition-all cursor-pointer inline-flex items-center gap-2"
                   >
                     <Upload className="w-4 h-4" />
                     <span>{primaryImgUrl ? 'ছবি পরিবর্তন করুন (Replace Image)' : 'ফোন / কম্পিউটার থেকে ছবি বাছুন'}</span>
                   </button>
 
-                  {/* Additional Multiple Images Input */}
                   <input
                     ref={galleryFileInputRef}
                     type="file"
@@ -587,24 +582,24 @@ export default function AdminProductManager({
                     type="button"
                     onClick={() => galleryFileInputRef.current?.click()}
                     disabled={isUploading}
-                    className="min-h-[44px] bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-xs px-4 py-3 rounded-xl border border-stone-300 transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                    className="min-h-[44px] bg-white/[0.05] hover:bg-white/[0.1] text-stone-200 font-bold text-xs px-4 py-3 rounded-xl border border-white/[0.1] transition-colors cursor-pointer inline-flex items-center gap-1.5"
                   >
-                    <Plus className="w-4 h-4 text-stone-600" />
+                    <Plus className="w-4 h-4 text-[#fdbf5e]" />
                     <span>অতিরিক্ত ছবি যোগ করুন (Add More Photos)</span>
                   </button>
                 </div>
 
-                <div className="text-[11px] text-stone-500 space-y-1">
+                <div className="text-[11px] text-stone-400 space-y-1">
                   <p>• সাপোর্ট করে: JPG, PNG, WebP (অটোমেটিক কম্প্রেসড ও সুরক্ষিত)</p>
                   <p>• ক্যামেরা দিয়ে সরাসরি ছবি তুলে সাথে সাথে আপলোড করা যায়</p>
                 </div>
 
-                {/* Optional Web Link toggle for advanced usage */}
-                <div className="pt-2 border-t border-stone-100">
+                {/* Optional Web Link toggle */}
+                <div className="pt-2 border-t border-white/[0.06]">
                   <button
                     type="button"
                     onClick={() => setShowUrlInput(!showUrlInput)}
-                    className="text-[11px] text-[#966b2a] hover:underline font-bold cursor-pointer inline-flex items-center gap-1"
+                    className="text-[11px] text-[#fdbf5e] hover:underline font-bold cursor-pointer inline-flex items-center gap-1"
                   >
                     <span>{showUrlInput ? 'ইন্টারনেট ছবির লিংক লুকান' : 'বা সরাসরি ছবির ইন্টারনেট ওয়েব লিংক দিন'}</span>
                   </button>
@@ -613,10 +608,10 @@ export default function AdminProductManager({
                     <div className="mt-2 flex gap-2">
                       <input
                         type="text"
-                        placeholder="https://images.unsplash.com/..."
+                        placeholder="https://res.cloudinary.com/..."
                         value={customUrl}
                         onChange={(e) => setCustomUrl(e.target.value)}
-                        className="flex-1 bg-white border border-stone-300 rounded-xl px-3 py-2 text-xs text-stone-900 focus:outline-none focus:border-[#d4a762]"
+                        className="flex-1 bg-[#09090B] border border-white/[0.1] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#d4a762] placeholder:text-stone-600"
                       />
                       <button
                         type="button"
@@ -628,7 +623,7 @@ export default function AdminProductManager({
                             showNotification('ছবির লিংক সফলভাবে সংযুক্ত হয়েছে!');
                           }
                         }}
-                        className="bg-stone-800 text-white text-xs px-3 py-2 rounded-xl font-bold cursor-pointer hover:bg-stone-700"
+                        className="bg-[#d4a762] text-[#09090B] text-xs px-3.5 py-2 rounded-xl font-black cursor-pointer hover:brightness-110"
                       >
                         প্রয়োগ
                       </button>
@@ -639,20 +634,19 @@ export default function AdminProductManager({
 
             </div>
 
-            {/* Gallery Thumbnails List (Multiple images support) */}
+            {/* Gallery Thumbnails List */}
             {galleryImages.length > 1 && (
-              <div className="pt-3 border-t border-stone-200">
-                <span className="text-[11px] font-bold text-stone-700 block mb-2">
+              <div className="pt-3 border-t border-white/[0.08]">
+                <span className="text-[11px] font-bold text-stone-300 block mb-2">
                   পণ্যের সংযুক্ত সকল ছবিসমূহ ({galleryImages.length} টি ছবি):
                 </span>
                 <div className="flex gap-2.5 overflow-x-auto pb-2">
                   {galleryImages.map((img, idx) => {
                     const isPrimary = img === primaryImgUrl;
                     return (
-                      <div key={idx} className="relative group shrink-0 w-20 h-20 rounded-xl overflow-hidden border-2 bg-white">
+                      <div key={idx} className={`relative group shrink-0 w-20 h-20 rounded-xl overflow-hidden border-2 bg-[#09090B] ${isPrimary ? 'border-[#d4a762]' : 'border-white/[0.12]'}`}>
                         <img src={img} alt={`Gallery ${idx}`} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                         
-                        {/* Primary Badge */}
                         {isPrimary ? (
                           <span className="absolute top-1 left-1 bg-emerald-600 text-white text-[8px] font-black px-1 rounded shadow-xs">
                             কভার
@@ -661,13 +655,12 @@ export default function AdminProductManager({
                           <button
                             type="button"
                             onClick={() => handleSetPrimary(img)}
-                            className="absolute inset-0 bg-black/60 text-white opacity-0 group-hover:opacity-100 transition-opacity text-[9px] font-bold flex items-center justify-center p-1 text-center cursor-pointer"
+                            className="absolute inset-0 bg-black/70 text-white opacity-0 group-hover:opacity-100 transition-opacity text-[9px] font-bold flex items-center justify-center p-1 text-center cursor-pointer"
                           >
                             কভার বানান
                           </button>
                         )}
 
-                        {/* Remove thumb button */}
                         <button
                           type="button"
                           onClick={() => handleRemoveGalleryImage(img)}
@@ -684,8 +677,8 @@ export default function AdminProductManager({
             )}
 
             {/* Quick Demo Preset Images */}
-            <div className="pt-3 border-t border-stone-100">
-              <span className="text-[10px] uppercase font-bold tracking-wider text-[#9d7237] block mb-2">
+            <div className="pt-3 border-t border-white/[0.06]">
+              <span className="text-[10px] uppercase font-bold tracking-wider text-[#d4a762] block mb-2">
                 বা এক ক্লিকে রেডিমেড ডেমো ছবি সিলেক্ট করুন:
               </span>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
@@ -700,8 +693,8 @@ export default function AdminProductManager({
                     }}
                     className={`p-1.5 rounded-xl border text-[9.5px] font-bold text-left transition-all cursor-pointer flex items-center gap-1.5 ${
                       primaryImgUrl === preset.url
-                        ? 'border-[#d4a762] bg-[#d4a762]/10 text-[#966b2a] ring-1 ring-[#d4a762]'
-                        : 'border-stone-200 bg-stone-50 hover:bg-stone-100 text-stone-700'
+                        ? 'border-[#d4a762] bg-[#d4a762]/15 text-[#fdbf5e] ring-1 ring-[#d4a762]/50'
+                        : 'border-white/[0.08] bg-[#09090B] hover:bg-white/[0.06] text-stone-300'
                     }`}
                   >
                     <img src={preset.url} alt={preset.name} className="w-7 h-7 rounded object-cover shrink-0" referrerPolicy="no-referrer" />
@@ -716,24 +709,22 @@ export default function AdminProductManager({
           {/* BASIC INFORMATION: NAME & CATEGORY */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
             
-            {/* Category Selector */}
             <div>
-              <label className="block text-xs font-black text-stone-800 mb-1.5 uppercase tracking-wide font-sans">
+              <label className="block text-xs font-black text-stone-300 mb-1.5 uppercase tracking-wide font-sans">
                 পণ্যের বিভাগ (Category) *
               </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as Category)}
-                className="w-full bg-white border border-stone-300 rounded-xl px-4 py-3 text-xs text-stone-900 font-bold focus:outline-none focus:border-[#d4a762] focus:ring-1 focus:ring-[#d4a762]/30"
+                className="w-full bg-[#09090B] border border-white/[0.1] rounded-xl px-4 py-3 text-xs text-white font-bold focus:outline-none focus:border-[#d4a762] focus:ring-1 focus:ring-[#d4a762]/30"
               >
                 <option value="furniture">🛋️ Furniture (ফার্নিচার ও মেহগনি/সেগুন আসবাব)</option>
                 <option value="interior">📐 Interior (লাক্সারি হোম ও অফিস ইন্টেরিয়র)</option>
               </select>
             </div>
 
-            {/* Bengali Name */}
             <div>
-              <label className="block text-xs font-black text-stone-800 mb-1.5 uppercase tracking-wide font-sans">
+              <label className="block text-xs font-black text-stone-300 mb-1.5 uppercase tracking-wide font-sans">
                 পণ্যের নাম বাংলায় (Bengali Name) *
               </label>
               <input
@@ -741,14 +732,13 @@ export default function AdminProductManager({
                 placeholder="যেমন: ভিক্টোরিয়ান রাজকীয় সেগুন সোফা"
                 value={nameBn}
                 onChange={(e) => setNameBn(e.target.value)}
-                className="w-full bg-white border border-stone-300 rounded-xl px-4 py-3 text-xs text-stone-900 font-bold focus:outline-none focus:border-[#d4a762] focus:ring-1 focus:ring-[#d4a762]/30 placeholder:text-stone-400 placeholder:font-normal"
+                className="w-full bg-[#09090B] border border-white/[0.1] rounded-xl px-4 py-3 text-xs text-white font-bold focus:outline-none focus:border-[#d4a762] focus:ring-1 focus:ring-[#d4a762]/30 placeholder:text-stone-600 placeholder:font-normal"
                 required
               />
             </div>
 
-            {/* English Name */}
             <div>
-              <label className="block text-xs font-black text-stone-800 mb-1.5 uppercase tracking-wide font-sans">
+              <label className="block text-xs font-black text-stone-300 mb-1.5 uppercase tracking-wide font-sans">
                 পণ্যের নাম ইংরেজিতে (English Name) *
               </label>
               <input
@@ -756,7 +746,7 @@ export default function AdminProductManager({
                 placeholder="e.g. Victorian Royal Teak Sofa"
                 value={nameEn}
                 onChange={(e) => setNameEn(e.target.value)}
-                className="w-full bg-white border border-stone-300 rounded-xl px-4 py-3 text-xs text-stone-900 font-bold focus:outline-none focus:border-[#d4a762] focus:ring-1 focus:ring-[#d4a762]/30 placeholder:text-stone-400 placeholder:font-normal font-sans"
+                className="w-full bg-[#09090B] border border-white/[0.1] rounded-xl px-4 py-3 text-xs text-white font-bold focus:outline-none focus:border-[#d4a762] focus:ring-1 focus:ring-[#d4a762]/30 placeholder:text-stone-600 placeholder:font-normal font-sans"
                 required
               />
             </div>
@@ -767,7 +757,7 @@ export default function AdminProductManager({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
             
             <div>
-              <label className="block text-xs font-black text-stone-800 mb-1.5 uppercase tracking-wide font-sans">
+              <label className="block text-xs font-black text-stone-300 mb-1.5 uppercase tracking-wide font-sans">
                 মূল্য ফিল্টার অংক (Min Price BDT) *
               </label>
               <input
@@ -775,14 +765,14 @@ export default function AdminProductManager({
                 placeholder="15000"
                 value={minPrice}
                 onChange={(e) => setMinPrice(e.target.value)}
-                className="w-full bg-white border border-stone-300 rounded-xl px-4 py-3 text-xs text-stone-900 font-bold font-mono focus:outline-none focus:border-[#d4a762] focus:ring-1 focus:ring-[#d4a762]/30"
+                className="w-full bg-[#09090B] border border-white/[0.1] rounded-xl px-4 py-3 text-xs text-white font-bold font-mono tabular-nums focus:outline-none focus:border-[#d4a762] focus:ring-1 focus:ring-[#d4a762]/30"
                 required
               />
-              <span className="text-[10px] text-stone-400 mt-1 block">ফিল্টারিং এবং সাজানোর জন্য ব্যবহৃত হয়</span>
+              <span className="text-[10px] text-stone-500 mt-1 block">ফিল্টারিং এবং সাজানোর জন্য ব্যবহৃত হয়</span>
             </div>
 
             <div>
-              <label className="block text-xs font-black text-stone-800 mb-1.5 uppercase tracking-wide font-sans">
+              <label className="block text-xs font-black text-stone-300 mb-1.5 uppercase tracking-wide font-sans">
                 মূল্য ও বাজেট বাংলায় (Price Range BN)
               </label>
               <input
@@ -790,13 +780,13 @@ export default function AdminProductManager({
                 placeholder="যেমন: ১৫,০০০ টাকা থেকে শুরু"
                 value={priceRangeBn}
                 onChange={(e) => setPriceRangeBn(e.target.value)}
-                className="w-full bg-white border border-stone-300 rounded-xl px-4 py-3 text-xs text-stone-900 font-bold focus:outline-none focus:border-[#d4a762] focus:ring-1 focus:ring-[#d4a762]/30 placeholder:text-stone-400 placeholder:font-normal"
+                className="w-full bg-[#09090B] border border-white/[0.1] rounded-xl px-4 py-3 text-xs text-white font-bold focus:outline-none focus:border-[#d4a762] focus:ring-1 focus:ring-[#d4a762]/30 placeholder:text-stone-600 placeholder:font-normal"
               />
-              <span className="text-[10px] text-stone-400 mt-1 block">খালি রাখলে স্বয়ংক্রিয়ভাবে তৈরি হবে</span>
+              <span className="text-[10px] text-stone-500 mt-1 block">খালি রাখলে স্বয়ংক্রিয়ভাবে তৈরি হবে</span>
             </div>
 
             <div>
-              <label className="block text-xs font-black text-stone-800 mb-1.5 uppercase tracking-wide font-sans">
+              <label className="block text-xs font-black text-stone-300 mb-1.5 uppercase tracking-wide font-sans">
                 মূল্য ইংরেজিতে (Price Range EN)
               </label>
               <input
@@ -804,9 +794,9 @@ export default function AdminProductManager({
                 placeholder="e.g. ৳15,000+"
                 value={priceRangeEn}
                 onChange={(e) => setPriceRangeEn(e.target.value)}
-                className="w-full bg-white border border-stone-300 rounded-xl px-4 py-3 text-xs text-stone-900 font-bold focus:outline-none focus:border-[#d4a762] focus:ring-1 focus:ring-[#d4a762]/30 placeholder:text-stone-400 placeholder:font-normal font-sans"
+                className="w-full bg-[#09090B] border border-white/[0.1] rounded-xl px-4 py-3 text-xs text-white font-bold focus:outline-none focus:border-[#d4a762] focus:ring-1 focus:ring-[#d4a762]/30 placeholder:text-stone-600 placeholder:font-normal font-sans"
               />
-              <span className="text-[10px] text-stone-400 mt-1 block">যেমন: ৳15,000+ বা ৳15,000 - ৳25,000</span>
+              <span className="text-[10px] text-stone-500 mt-1 block">যেমন: ৳15,000+ বা ৳15,000 - ৳25,000</span>
             </div>
 
           </div>
@@ -814,28 +804,28 @@ export default function AdminProductManager({
           {/* DESCRIPTIONS */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
             <div>
-              <label className="block text-xs font-black text-stone-800 mb-1.5 uppercase tracking-wide font-sans">
+              <label className="block text-xs font-black text-stone-300 mb-1.5 uppercase tracking-wide font-sans">
                 পণ্যের বিস্তারিত বিবরণ বাংলায় (Description Bengali) *
               </label>
               <textarea
                 rows={3}
-                placeholder="যেমন: ১০০% সলিড চিটাগাং সেগুন কাঠের তৈরি রাজকীয় খোদাই করা সোফা। দুবাই আরব টেক অভিজ্ঞ প্রধান নকশাবিদের বিশেষ তত্ত্বাবধানে প্রস্তুত।"
+                placeholder="যেমন: ১০০% সলিড চিটাগাং সেগুন কাঠের তৈরি রাজকীয় খোদাই করা সোফা..."
                 value={descriptionBn}
                 onChange={(e) => setDescriptionBn(e.target.value)}
-                className="w-full bg-white border border-stone-300 rounded-xl px-4 py-3 text-xs text-stone-900 focus:outline-none focus:border-[#d4a762] focus:ring-1 focus:ring-[#d4a762]/30 leading-relaxed font-sans"
+                className="w-full bg-[#09090B] border border-white/[0.1] rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#d4a762] focus:ring-1 focus:ring-[#d4a762]/30 leading-relaxed font-sans placeholder:text-stone-600"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-black text-stone-800 mb-1.5 uppercase tracking-wide font-sans">
+              <label className="block text-xs font-black text-stone-300 mb-1.5 uppercase tracking-wide font-sans">
                 পণ্যের বিবরণ ইংরেজিতে (Description English)
               </label>
               <textarea
                 rows={3}
-                placeholder="e.g. 100% Solid Chittagong Teak Wood crafted with exquisite carvings under the supervision of UAE experienced designer."
+                placeholder="e.g. 100% Solid Chittagong Teak Wood crafted with exquisite carvings..."
                 value={descriptionEn}
                 onChange={(e) => setDescriptionEn(e.target.value)}
-                className="w-full bg-white border border-stone-300 rounded-xl px-4 py-3 text-xs text-stone-900 focus:outline-none focus:border-[#d4a762] focus:ring-1 focus:ring-[#d4a762]/30 leading-relaxed font-sans"
+                className="w-full bg-[#09090B] border border-white/[0.1] rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#d4a762] focus:ring-1 focus:ring-[#d4a762]/30 leading-relaxed font-sans placeholder:text-stone-600"
               />
             </div>
           </div>
@@ -843,7 +833,7 @@ export default function AdminProductManager({
           {/* SPECIFICATIONS & FEATURES */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
             <div>
-              <label className="block text-xs font-black text-stone-800 mb-1.5 uppercase tracking-wide font-sans">
+              <label className="block text-xs font-black text-stone-300 mb-1.5 uppercase tracking-wide font-sans">
                 উপকরণ ও বৈশিষ্ট্য বাংলায় (Specs BN: কমা দিয়ে লিখুন)
               </label>
               <input
@@ -851,12 +841,12 @@ export default function AdminProductManager({
                 placeholder="১০০% চিটাগাং সেগুন কাঠ, লাইফটাইম ঘুনের গ্যারান্টি, হ্যান্ড ক্রাফটেড পলিশ"
                 value={specsBn}
                 onChange={(e) => setSpecsBn(e.target.value)}
-                className="w-full bg-white border border-stone-300 rounded-xl px-4 py-3 text-xs text-stone-900 focus:outline-none focus:border-[#d4a762] focus:ring-1 focus:ring-[#d4a762]/30 font-sans"
+                className="w-full bg-[#09090B] border border-white/[0.1] rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#d4a762] focus:ring-1 focus:ring-[#d4a762]/30 font-sans placeholder:text-stone-600"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-black text-stone-800 mb-1.5 uppercase tracking-wide font-sans">
+              <label className="block text-xs font-black text-stone-300 mb-1.5 uppercase tracking-wide font-sans">
                 উপকরণ ও বৈশিষ্ট্য ইংরেজিতে (Specs EN: Comma separated)
               </label>
               <input
@@ -864,22 +854,22 @@ export default function AdminProductManager({
                 placeholder="100% Teak Wood, Lifetime Termite Warranty, Handcrafted Polish"
                 value={specsEn}
                 onChange={(e) => setSpecsEn(e.target.value)}
-                className="w-full bg-white border border-stone-300 rounded-xl px-4 py-3 text-xs text-stone-900 focus:outline-none focus:border-[#d4a762] focus:ring-1 focus:ring-[#d4a762]/30 font-sans"
+                className="w-full bg-[#09090B] border border-white/[0.1] rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#d4a762] focus:ring-1 focus:ring-[#d4a762]/30 font-sans placeholder:text-stone-600"
               />
             </div>
           </div>
 
           {/* TRENDING BADGE & ACTION BUTTONS */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-stone-200">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-white/[0.08]">
             <label className="inline-flex items-center gap-2.5 cursor-pointer select-none py-1">
               <input
                 type="checkbox"
                 checked={isTrending}
                 onChange={(e) => setIsTrending(e.target.checked)}
-                className="h-5 w-5 rounded text-[#d4a762] focus:ring-opacity-50 accent-[#d4a762] cursor-pointer"
+                className="h-5 w-5 rounded text-[#d4a762] accent-[#d4a762] cursor-pointer"
               />
-              <span className="text-xs font-black text-orange-600 flex items-center gap-1">
-                <Flame className="w-4 h-4 text-red-500 fill-current animate-bounce" />
+              <span className="text-xs font-black text-amber-300 flex items-center gap-1.5">
+                <Flame className="w-4 h-4 text-orange-400 fill-current" />
                 <span>আজকের হট ট্রেন্ডিং পণ্য ট্যাগ দিন (Trending Badge)</span>
               </span>
             </label>
@@ -889,7 +879,7 @@ export default function AdminProductManager({
                 <button
                   type="button"
                   onClick={handleCancelEdit}
-                  className="min-h-[44px] bg-stone-200 hover:bg-stone-300 text-stone-800 px-5 py-2.5 rounded-xl text-xs font-black transition-colors cursor-pointer"
+                  className="min-h-[44px] bg-white/[0.06] hover:bg-white/[0.12] text-stone-200 border border-white/[0.1] px-5 py-2.5 rounded-xl text-xs font-black transition-colors cursor-pointer"
                 >
                   বাতিল করুন
                 </button>
@@ -898,7 +888,7 @@ export default function AdminProductManager({
               <button
                 type="submit"
                 disabled={isSaving || isUploading}
-                className="min-h-[44px] bg-gradient-to-r from-emerald-600 to-green-600 hover:brightness-105 active:scale-98 text-white font-black text-xs px-7 py-3 rounded-xl transition-all cursor-pointer flex items-center gap-2 shadow-md disabled:opacity-50"
+                className="min-h-[44px] bg-gradient-to-r from-[#d4a762] to-[#b5843b] hover:brightness-110 active:scale-[0.98] text-[#09090B] font-black text-xs px-7 py-3 rounded-xl transition-all cursor-pointer flex items-center gap-2 shadow-md disabled:opacity-50"
               >
                 {isSaving ? (
                   <>
@@ -923,38 +913,37 @@ export default function AdminProductManager({
         </form>
       </div>
 
-      {/* 2. CATALOG BROWSE & MANAGEMENT TABLE / CARDS */}
+      {/* 2. CATALOG BROWSE & MANAGEMENT CARDS */}
       <div className="space-y-4">
         
         {/* Header & Stats */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h5 className="text-lg md:text-xl font-black text-stone-900 flex items-center gap-2">
-              <Layers className="w-5 h-5 text-[#b88c47]" />
+            <h5 className="text-lg md:text-xl font-black text-white flex items-center gap-2">
+              <Layers className="w-5 h-5 text-[#fdbf5e]" />
               <span>আবেদ ফার্ণিচার ডাটাবেজ পণ্য তালিকা (Manage All Products)</span>
             </h5>
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-stone-400">
               যেকোনো পণ্য এডিট বা মুছে ফেলতে নিচের কার্ডগুলোর অপশন ব্যবহার করুন
             </p>
           </div>
 
-          <span className="text-xs font-mono font-bold bg-white px-3.5 py-1.5 rounded-full border border-stone-200 text-stone-700 shadow-3xs w-max">
+          <span className="text-xs font-mono tabular-nums font-bold bg-[#111318] px-3.5 py-1.5 rounded-full border border-white/[0.08] text-stone-300 w-max">
             মোট {products.length} টি পণ্য প্রদর্শিত হচ্ছে
           </span>
         </div>
 
         {/* Search & Category Filter Tool Bar */}
-        <div className="bg-white p-3.5 rounded-2xl border border-stone-200 shadow-3xs flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <div className="bg-[#111318] p-3.5 rounded-2xl border border-white/[0.08] flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
           
-          {/* Category Tabs */}
-          <div className="flex gap-1.5 bg-stone-100 p-1 rounded-xl border border-stone-200 shrink-0 overflow-x-auto">
+          <div className="flex gap-1.5 bg-[#09090B] p-1 rounded-xl border border-white/[0.06] shrink-0 overflow-x-auto">
             <button
               type="button"
               onClick={() => setCategoryFilter('all')}
               className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
                 categoryFilter === 'all'
-                  ? 'bg-white text-[#966b2a] shadow-3xs'
-                  : 'text-stone-600 hover:text-stone-900'
+                  ? 'bg-[#d4a762] text-[#09090B]'
+                  : 'text-stone-400 hover:text-white'
               }`}
             >
               সব পণ্য ({products.length})
@@ -964,8 +953,8 @@ export default function AdminProductManager({
               onClick={() => setCategoryFilter('furniture')}
               className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
                 categoryFilter === 'furniture'
-                  ? 'bg-white text-[#966b2a] shadow-3xs'
-                  : 'text-stone-600 hover:text-stone-900'
+                  ? 'bg-[#d4a762] text-[#09090B]'
+                  : 'text-stone-400 hover:text-white'
               }`}
             >
               🛋️ ফার্নিচার ({products.filter((p) => p.category === 'furniture').length})
@@ -975,30 +964,29 @@ export default function AdminProductManager({
               onClick={() => setCategoryFilter('interior')}
               className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
                 categoryFilter === 'interior'
-                  ? 'bg-white text-[#966b2a] shadow-3xs'
-                  : 'text-stone-600 hover:text-stone-900'
+                  ? 'bg-[#d4a762] text-[#09090B]'
+                  : 'text-stone-400 hover:text-white'
               }`}
             >
               📐 ইন্টেরিয়র ({products.filter((p) => p.category === 'interior').length})
             </button>
           </div>
 
-          {/* Search Input & Sort */}
           <div className="flex items-center gap-2 flex-1 sm:max-w-md">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-stone-500 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 placeholder="পণ্য খুঁজুন (Search by name or desc)..."
                 value={adminSearch}
                 onChange={(e) => setAdminSearch(e.target.value)}
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl pl-9 pr-8 py-2 text-xs text-stone-900 focus:outline-none focus:bg-white focus:border-[#d4a762]"
+                className="w-full bg-[#09090B] border border-white/[0.1] rounded-xl pl-9 pr-8 py-2 text-xs text-white focus:outline-none focus:border-[#d4a762] placeholder:text-stone-600"
               />
               {adminSearch && (
                 <button
                   type="button"
                   onClick={() => setAdminSearch('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-white cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -1008,7 +996,7 @@ export default function AdminProductManager({
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="bg-stone-50 border border-stone-200 rounded-xl px-2.5 py-2 text-xs text-stone-700 font-bold focus:outline-none focus:border-[#d4a762]"
+              className="bg-[#09090B] border border-white/[0.1] rounded-xl px-2.5 py-2 text-xs text-stone-200 font-bold focus:outline-none focus:border-[#d4a762]"
             >
               <option value="newest">নতুন আগে</option>
               <option value="price-low">মূল্য: কম থেকে বেশি</option>
@@ -1021,14 +1009,14 @@ export default function AdminProductManager({
 
         {/* Products Grid / Cards */}
         {visibleProducts.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-stone-200 p-12 text-center text-stone-500">
-            <AlertCircle className="w-8 h-8 text-stone-400 mx-auto mb-2" />
-            <p className="text-sm font-bold">কোনো পণ্য খুঁজে পাওয়া যায়নি।</p>
+          <div className="bg-[#111318] rounded-2xl border border-white/[0.08] p-12 text-center text-stone-400">
+            <AlertCircle className="w-8 h-8 text-stone-500 mx-auto mb-2" />
+            <p className="text-sm font-bold text-stone-300">কোনো পণ্য খুঁজে পাওয়া যায়নি।</p>
             {adminSearch && (
               <button
                 type="button"
                 onClick={() => setAdminSearch('')}
-                className="text-xs text-[#b88c47] hover:underline font-bold mt-2 cursor-pointer"
+                className="text-xs text-[#fdbf5e] hover:underline font-bold mt-2 cursor-pointer"
               >
                 সার্চ ফিল্টার রিসেট করুন
               </button>
@@ -1039,16 +1027,15 @@ export default function AdminProductManager({
             {visibleProducts.map((prod) => (
               <div
                 key={prod.id}
-                className={`bg-white rounded-2xl border p-4 flex flex-col justify-between transition-all hover:shadow-md ${
+                className={`bg-[#111318] rounded-2xl border p-4 flex flex-col justify-between transition-all hover:bg-[#161920] ${
                   editingProdId === prod.id
-                    ? 'border-[#d4a762] ring-2 ring-[#d4a762]/30 bg-amber-50/20'
-                    : 'border-stone-200 hover:border-[#d4a762]/40'
+                    ? 'border-[#d4a762] ring-1 ring-[#d4a762]/40'
+                    : 'border-white/[0.08] hover:border-[#d4a762]/40'
                 }`}
               >
                 <div>
-                  {/* Image & Quick Info */}
                   <div className="flex gap-3.5 items-start">
-                    <div className="relative w-20 h-20 rounded-xl overflow-hidden bg-stone-100 shrink-0 border border-stone-200">
+                    <div className="relative w-20 h-20 rounded-xl overflow-hidden bg-[#09090B] shrink-0 border border-white/[0.08]">
                       <img
                         src={getProductMainImage(prod)}
                         alt={prod.nameEn}
@@ -1068,44 +1055,43 @@ export default function AdminProductManager({
                         <span
                           className={`text-[9px] font-black uppercase px-2 py-0.5 rounded tracking-wide ${
                             prod.category === 'interior'
-                              ? 'bg-sky-50 text-sky-700 border border-sky-200'
-                              : 'bg-amber-50 text-amber-800 border border-amber-200'
+                              ? 'bg-sky-500/15 text-sky-300 border border-sky-500/30'
+                              : 'bg-[#d4a762]/15 text-[#fdbf5e] border border-[#d4a762]/30'
                           }`}
                         >
                           {prod.category === 'interior' ? 'ইন্টেরিয়র' : 'ফার্নিচার'}
                         </span>
                         {prod.isTrending && (
-                          <span className="text-[9px] font-black bg-red-50 text-red-700 border border-red-200 px-1.5 py-0.5 rounded">
+                          <span className="text-[9px] font-black bg-red-500/15 text-red-300 border border-red-500/30 px-1.5 py-0.5 rounded">
                             🔥 Trending
                           </span>
                         )}
                       </div>
 
-                      <h6 className="text-sm font-black text-stone-900 truncate" title={prod.nameBn}>
+                      <h6 className="text-sm font-black text-white truncate" title={prod.nameBn}>
                         {prod.nameBn}
                       </h6>
-                      <p className="text-[11px] font-mono text-stone-500 truncate mt-0.5" title={prod.nameEn}>
+                      <p className="text-[11px] font-mono text-stone-400 truncate mt-0.5" title={prod.nameEn}>
                         {prod.nameEn}
                       </p>
-                      <p className="text-xs font-mono font-black text-[#966b2a] mt-1.5">
+                      <p className="text-xs font-mono tabular-nums font-black text-[#fdbf5e] mt-1.5">
                         {prod.priceRangeBn || prod.priceRangeEn || `৳${prod.minPrice.toLocaleString()}`}
                       </p>
                     </div>
                   </div>
 
-                  {/* Description snippet */}
-                  <p className="text-xs text-stone-600 mt-3 line-clamp-2 leading-relaxed font-sans">
+                  <p className="text-xs text-stone-400 mt-3 line-clamp-2 leading-relaxed font-sans">
                     {prod.descriptionBn}
                   </p>
                 </div>
 
-                {/* Card Action Buttons with Large Touch Targets */}
-                <div className="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-stone-100">
+                {/* Card Action Buttons */}
+                <div className="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-white/[0.06]">
                   {onViewProduct && (
                     <button
                       type="button"
                       onClick={() => onViewProduct(prod)}
-                      className="min-h-[40px] px-3 py-1.5 bg-stone-50 hover:bg-stone-100 text-stone-600 rounded-xl text-xs font-bold border border-stone-200 transition-colors flex items-center gap-1.5 cursor-pointer"
+                      className="min-h-[40px] px-3 py-1.5 bg-white/[0.04] hover:bg-white/[0.09] text-stone-300 rounded-xl text-xs font-bold border border-white/[0.08] transition-colors flex items-center gap-1.5 cursor-pointer"
                       title="ওয়েবসাইটে প্রিভিউ দেখুন"
                     >
                       <Eye className="w-3.5 h-3.5" />
@@ -1117,7 +1103,7 @@ export default function AdminProductManager({
                     <button
                       type="button"
                       onClick={() => handleStartEdit(prod)}
-                      className="min-h-[40px] px-3.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-[#966b2a] rounded-xl text-xs font-black border border-[#d4a762]/35 transition-colors flex items-center gap-1.5 cursor-pointer"
+                      className="min-h-[40px] px-3.5 py-1.5 bg-[#d4a762]/15 hover:bg-[#d4a762]/25 text-[#fdbf5e] rounded-xl text-xs font-black border border-[#d4a762]/30 transition-colors flex items-center gap-1.5 cursor-pointer"
                       title="পণ্য এডিট করুন"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
@@ -1127,7 +1113,7 @@ export default function AdminProductManager({
                     <button
                       type="button"
                       onClick={() => setProductToDelete(prod)}
-                      className="min-h-[40px] px-3.5 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 rounded-xl text-xs font-black border border-red-200 transition-colors flex items-center gap-1.5 cursor-pointer"
+                      className="min-h-[40px] px-3.5 py-1.5 bg-red-500/15 hover:bg-red-500/25 text-red-300 rounded-xl text-xs font-black border border-red-500/30 transition-colors flex items-center gap-1.5 cursor-pointer"
                       title="পণ্য ডিলিট করুন"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -1151,55 +1137,53 @@ export default function AdminProductManager({
               initial={{ scale: 0.92, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.92, opacity: 0 }}
-              className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200 text-left relative"
+              className="bg-[#111318] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-white/[0.1] text-left relative"
             >
               <div className="flex items-start gap-4">
-                <div className="h-12 w-12 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center shrink-0 border border-red-200">
+                <div className="h-12 w-12 rounded-2xl bg-red-500/15 text-red-400 flex items-center justify-center shrink-0 border border-red-500/30">
                   <AlertTriangle className="w-6 h-6" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-black uppercase text-red-600 tracking-wider">
+                  <span className="text-[10px] font-black uppercase text-red-400 tracking-wider">
                     সতর্কতা: পণ্য ডিলিট নিশ্চিতকরণ
                   </span>
-                  <h5 className="text-base font-black text-stone-900 mt-1">
+                  <h5 className="text-base font-black text-white mt-1">
                     আপনি কি নিশ্চিত যে পণ্যটি ডিলিট করতে চান?
                   </h5>
                 </div>
               </div>
 
-              {/* Product mini preview card */}
-              <div className="mt-4 p-3.5 bg-stone-50 rounded-2xl border border-stone-200 flex items-center gap-3">
+              <div className="mt-4 p-3.5 bg-[#09090B] rounded-2xl border border-white/[0.08] flex items-center gap-3">
                 <img
                   src={getProductMainImage(productToDelete)}
                   alt={productToDelete.nameEn}
                   onError={(e) => handleProductImageError(e)}
-                  className="w-14 h-14 rounded-xl object-cover border border-stone-200"
+                  className="w-14 h-14 rounded-xl object-cover border border-white/[0.08]"
                   referrerPolicy="no-referrer"
                 />
                 <div className="min-w-0 flex-1">
-                  <h6 className="text-xs font-black text-stone-900 truncate">
+                  <h6 className="text-xs font-black text-white truncate">
                     {productToDelete.nameBn}
                   </h6>
-                  <p className="text-[10px] font-mono text-stone-500 truncate mt-0.5">
+                  <p className="text-[10px] font-mono text-stone-400 truncate mt-0.5">
                     {productToDelete.nameEn}
                   </p>
-                  <p className="text-[11px] font-mono font-bold text-[#966b2a] mt-1">
+                  <p className="text-[11px] font-mono font-bold text-[#fdbf5e] mt-1">
                     {productToDelete.priceRangeBn || productToDelete.priceRangeEn}
                   </p>
                 </div>
               </div>
 
-              <p className="text-xs text-stone-600 mt-3.5 leading-relaxed font-sans">
+              <p className="text-xs text-stone-400 mt-3.5 leading-relaxed font-sans">
                 পণ্যটি মুছে ফেললে এটি ফায়ারবেস ক্লাউড ডাটাবেজ এবং ওয়েবসাইট থেকে স্থায়ীভাবে অপসারিত হবে। এই কাজটি পূর্বাবস্থায় ফেরানো যাবে না।
               </p>
 
-              {/* Action Buttons */}
               <div className="flex gap-3 mt-6">
                 <button
                   type="button"
                   onClick={() => setProductToDelete(null)}
                   disabled={isDeleting}
-                  className="min-h-[44px] flex-1 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded-xl text-xs font-black transition-colors cursor-pointer"
+                  className="min-h-[44px] flex-1 bg-white/[0.06] hover:bg-white/[0.12] text-stone-200 rounded-xl text-xs font-black transition-colors cursor-pointer border border-white/[0.08]"
                 >
                   না, বাতিল করুন
                 </button>

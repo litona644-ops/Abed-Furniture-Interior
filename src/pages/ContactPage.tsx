@@ -54,7 +54,14 @@ export const ContactPage: React.FC<ContactPageProps> = ({
 বিষয়: ${topic}
 বার্তা: ${message || 'শোরুমের অবস্থান ও তথ্য জানতে চাই'}`;
 
-    window.open(`https://wa.me/${phone1.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(query)}`, '_blank');
+    const waUrl = `https://wa.me/${phone1.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(query)}`;
+    const waLink = document.createElement('a');
+    waLink.href = waUrl;
+    waLink.target = '_blank';
+    waLink.rel = 'noopener noreferrer';
+    document.body.appendChild(waLink);
+    waLink.click();
+    document.body.removeChild(waLink);
     setIsSent(true);
   };
 

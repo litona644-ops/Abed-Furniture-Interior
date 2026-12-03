@@ -115,12 +115,22 @@ export const HomepageOfferBanner: React.FC<HomepageOfferBannerProps> = ({
   const theme = getThemeStyles();
   const BadgeIcon = theme.badgeIcon;
 
+  const triggerExternalUrl = (url: string) => {
+    const link = document.createElement('a');
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   const handleActionClick = () => {
     if (btnAction === 'whatsapp') {
       const cleanPhone = phone1.replace(/[^0-9]/g, '');
       const couponNote = coupon ? ` (কুপন কোড: ${coupon})` : '';
       const msg = encodeURIComponent(`আসসালামু আলাইকুম, আমি আপনাদের ওয়েবসাইটের বিশেষ অফার "${titleText}"${couponNote} সম্পর্কে বিস্তারিত জানতে ও বুক করতে চাই।`);
-      window.open(`https://wa.me/${cleanPhone}?text=${msg}`, '_blank');
+      triggerExternalUrl(`https://wa.me/${cleanPhone}?text=${msg}`);
     } else if (btnAction === 'call') {
       window.location.href = `tel:${phone1}`;
     } else if (btnAction === 'products' && onNavigateToProducts) {
@@ -128,7 +138,7 @@ export const HomepageOfferBanner: React.FC<HomepageOfferBannerProps> = ({
     } else if (btnAction === 'contact' && onNavigateToContact) {
       onNavigateToContact();
     } else if (btnAction === 'custom' && customUrl) {
-      window.open(customUrl, '_blank');
+      triggerExternalUrl(customUrl);
     }
   };
 

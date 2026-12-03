@@ -84,7 +84,14 @@ export const CustomFurniturePage: React.FC<CustomFurniturePageProps> = ({
 ফোন নম্বর: ${clientPhone}
 অতিরিক্ত নোট: ${customNotes || 'নাই'}`;
 
-    window.open(`https://wa.me/${phone1.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(textMsg)}`, '_blank');
+    const waUrl = `https://wa.me/${phone1.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(textMsg)}`;
+    const waLink = document.createElement('a');
+    waLink.href = waUrl;
+    waLink.target = '_blank';
+    waLink.rel = 'noopener noreferrer';
+    document.body.appendChild(waLink);
+    waLink.click();
+    document.body.removeChild(waLink);
     setFormSubmitted(true);
     setIsSubmitting(false);
   };

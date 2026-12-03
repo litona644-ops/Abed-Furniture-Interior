@@ -541,44 +541,44 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
   };
 
   return (
-    <div className="p-4 sm:p-6 font-sans">
+    <div className="space-y-8 font-sans">
       
       {/* Action Header Banner */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-gradient-to-r from-[#1c1202] via-[#2d1c06] to-[#1a1103] p-5 sm:p-6 rounded-3xl text-white shadow-lg border border-[#d4a762]/30 mb-8">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-[#111318] p-5 sm:p-6 rounded-2xl text-white border border-white/[0.08]">
         <div>
-          <div className="inline-flex items-center gap-2 bg-[#d4a762]/20 px-3 py-1 rounded-full text-[#fdbf5e] text-[11px] font-black uppercase tracking-wider mb-2">
+          <div className="inline-flex items-center gap-2 bg-[#d4a762]/15 border border-[#d4a762]/30 px-3 py-1 rounded-full text-[#fdbf5e] text-[11px] font-black uppercase tracking-wider mb-2">
             <FolderCheck className="w-3.5 h-3.5" />
             <span>Handover & Completed Works</span>
           </div>
-          <h3 className="text-xl sm:text-2xl font-black text-[#fffdfa] font-serif">
+          <h3 className="text-xl sm:text-2xl font-black text-white font-serif">
             সম্পন্ন প্রজেক্ট ম্যানেজমেন্ট (Completed Projects)
           </h3>
-          <p className="text-xs sm:text-sm text-stone-300 mt-1 max-w-xl">
+          <p className="text-xs sm:text-sm text-stone-400 mt-1 max-w-xl">
             গ্রাহকদের ডেলিভারি দেওয়া আসবাব ও ইন্টেরিয়র প্রজেক্টের ছবি, ভিডিও এবং তথ্য সরাসরি মোবাইল বা কম্পিউটার থেকে যুক্ত ও এডিট করুন।
           </p>
         </div>
 
         <button
           onClick={handleOpenAddForm}
-          className="bg-gradient-to-r from-[#d4a762] to-[#fdbf5e] hover:from-[#fdbf5e] hover:to-[#d4a762] text-[#1a1200] px-5 py-3 rounded-2xl text-xs sm:text-sm font-black flex items-center gap-2 shadow-md transition-all active:scale-95 cursor-pointer shrink-0"
+          className="bg-gradient-to-r from-[#d4a762] to-[#fdbf5e] hover:brightness-110 text-[#09090B] px-5 py-3 rounded-xl text-xs sm:text-sm font-black flex items-center gap-2 shadow-md transition-all active:scale-95 cursor-pointer shrink-0"
         >
-          <Plus className="w-4 h-4 text-[#1a1200]" />
+          <Plus className="w-4 h-4 text-[#09090B]" />
           <span>নতুন প্রজেক্ট যুক্ত করুন (Add Project)</span>
         </button>
       </div>
 
       {/* Handover Upper Text & Headings Quick Editor */}
       {siteSettings && setSiteSettings && (
-        <div className="bg-stone-900/60 border border-stone-800 rounded-3xl p-5 sm:p-6 mb-8 text-left transition-all">
-          <div className="flex items-center justify-between gap-3 pb-3 border-b border-stone-800">
+        <div className="bg-[#111318] border border-white/[0.08] rounded-2xl p-5 sm:p-6 text-left transition-all">
+          <div className="flex items-center justify-between gap-3 pb-3 border-b border-white/[0.08]">
             <div className="flex items-center gap-2.5">
-              <div className="h-8 w-8 rounded-xl bg-[#d4a762]/15 border border-[#d4a762]/30 flex items-center justify-center text-[#d4a762]">
+              <div className="h-8 w-8 rounded-xl bg-[#d4a762]/15 border border-[#d4a762]/30 flex items-center justify-center text-[#fdbf5e]">
                 <Sparkles className="w-4 h-4" />
               </div>
               <div>
                 <h4 className="text-sm sm:text-base font-black text-white flex items-center gap-2">
                   <span>হ্যান্ডওভার সেকশন ও পেজের টেক্সট এডিট (Edit Handover Upper Text)</span>
-                  <span className="text-[10px] font-mono text-[#d4a762] bg-[#d4a762]/10 px-2 py-0.5 rounded-full">
+                  <span className="text-[10px] font-mono text-[#fdbf5e] bg-[#d4a762]/15 px-2 py-0.5 rounded-full">
                     Live Sync
                   </span>
                 </h4>
@@ -591,7 +591,7 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
             <button
               type="button"
               onClick={() => setIsTextEditorOpen(!isTextEditorOpen)}
-              className="p-2 text-stone-400 hover:text-white rounded-xl hover:bg-stone-800 transition-colors cursor-pointer"
+              className="p-2 text-stone-400 hover:text-white rounded-xl hover:bg-white/[0.06] transition-colors cursor-pointer"
               title={isTextEditorOpen ? 'সংকুচিত করুন' : 'প্রসারিত করুন'}
             >
               {isTextEditorOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -601,9 +601,8 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
           {isTextEditorOpen && (
             <div className="mt-5 space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* Homepage Section Upper Text */}
-                <div className="bg-stone-950/80 p-4 rounded-2xl border border-stone-850 space-y-3.5">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#d4a762] uppercase tracking-wider">
+                <div className="bg-[#161920] p-4 rounded-2xl border border-white/[0.08] space-y-3.5">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#fdbf5e] uppercase tracking-wider">
                     <FolderCheck className="w-3.5 h-3.5" />
                     <span>হোমপেজের বাটন পিস টেক্সট (Homepage Section)</span>
                   </div>
@@ -617,7 +616,7 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                       value={siteSettings.handoverBadge || ''}
                       onChange={(e) => setSiteSettings((prev: any) => ({ ...prev, handoverBadge: e.target.value }))}
                       placeholder="বাস্তবায়িত কাজের সংগ্রহশালা (Delivered Works)"
-                      className="w-full bg-stone-900 border border-stone-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#d4a762]"
+                      className="w-full bg-[#09090B] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#d4a762]"
                     />
                   </div>
 
@@ -630,7 +629,7 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                       value={siteSettings.handoverTitle || ''}
                       onChange={(e) => setSiteSettings((prev: any) => ({ ...prev, handoverTitle: e.target.value }))}
                       placeholder="আমাদের ক্লায়েন্টদের সফলভাবে সম্পন্ন ও হস্তান্তরিত প্রজেক্ট"
-                      className="w-full bg-stone-900 border border-stone-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#d4a762]"
+                      className="w-full bg-[#09090B] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#d4a762]"
                     />
                   </div>
 
@@ -643,7 +642,7 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                       value={siteSettings.handoverSubtitle || ''}
                       onChange={(e) => setSiteSettings((prev: any) => ({ ...prev, handoverSubtitle: e.target.value }))}
                       placeholder="হস্তান্তরিত আসবাব ও ইন্টেরিয়র ডিজাইনের বাস্তব ছবি ও ভিডিও অ্যালবাম দেখতে নিচের বাটনে ক্লিক করুন।"
-                      className="w-full bg-stone-900 border border-stone-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#d4a762]"
+                      className="w-full bg-[#09090B] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#d4a762]"
                     />
                   </div>
 
@@ -656,13 +655,12 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                       value={siteSettings.handoverButtonLabel || ''}
                       onChange={(e) => setSiteSettings((prev: any) => ({ ...prev, handoverButtonLabel: e.target.value }))}
                       placeholder="Our Handover Projects"
-                      className="w-full bg-stone-900 border border-stone-800 rounded-xl px-3.5 py-2.5 text-xs text-[#fdbf5e] font-bold focus:outline-none focus:border-[#d4a762]"
+                      className="w-full bg-[#09090B] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-xs text-[#fdbf5e] font-bold focus:outline-none focus:border-[#d4a762]"
                     />
                   </div>
                 </div>
 
-                {/* Handover Page Upper Text */}
-                <div className="bg-stone-950/80 p-4 rounded-2xl border border-stone-850 space-y-3.5">
+                <div className="bg-[#161920] p-4 rounded-2xl border border-white/[0.08] space-y-3.5">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-sky-400 uppercase tracking-wider">
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>হ্যান্ডওভার পেজের টপ টেক্সট (Handover Page Hero)</span>
@@ -677,7 +675,7 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                       value={siteSettings.handoverPageBadge || ''}
                       onChange={(e) => setSiteSettings((prev: any) => ({ ...prev, handoverPageBadge: e.target.value }))}
                       placeholder="Delivered Work & Customer Handovers"
-                      className="w-full bg-stone-900 border border-stone-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#d4a762]"
+                      className="w-full bg-[#09090B] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#d4a762]"
                     />
                   </div>
 
@@ -690,7 +688,7 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                       value={siteSettings.handoverPageTitle || ''}
                       onChange={(e) => setSiteSettings((prev: any) => ({ ...prev, handoverPageTitle: e.target.value }))}
                       placeholder="Our Handover Projects"
-                      className="w-full bg-stone-900 border border-stone-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#d4a762]"
+                      className="w-full bg-[#09090B] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#d4a762]"
                     />
                   </div>
 
@@ -703,13 +701,12 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                       value={siteSettings.handoverPageDesc || ''}
                       onChange={(e) => setSiteSettings((prev: any) => ({ ...prev, handoverPageDesc: e.target.value }))}
                       placeholder="আমাদের সম্মানিত গ্রাহকদের সফলভাবে বুঝিয়ে দেওয়া প্রিমিয়াম আসবাবপত্র ও এক্সক্লুসিভ হোম ইন্টেরিয়র ডিজাইনের বাস্তব ছবি ও ভিডিও অ্যালবাম।"
-                      className="w-full bg-stone-900 border border-stone-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#d4a762]"
+                      className="w-full bg-[#09090B] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#d4a762]"
                     />
                   </div>
                 </div>
               </div>
 
-              {/* Save changes button */}
               <div className="flex justify-end pt-2">
                 <button
                   type="button"
@@ -720,7 +717,7 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                       showNotification('টেক্সট আপডেট সফলভাবে সংরক্ষিত হয়েছে!', 'success');
                     }
                   }}
-                  className="bg-[#d4a762] hover:bg-[#ffe082] text-stone-950 px-6 py-2.5 rounded-xl font-black text-xs transition-all flex items-center gap-2 cursor-pointer shadow-md hover:scale-102 active:scale-98"
+                  className="bg-[#d4a762] hover:bg-[#ffe082] text-[#09090B] px-6 py-2.5 rounded-xl font-black text-xs transition-all flex items-center gap-2 cursor-pointer shadow-md hover:scale-[1.02] active:scale-[0.98]"
                 >
                   <Save className="w-4 h-4 shrink-0" />
                   <span>হ্যান্ডওভার টেক্সট সংরক্ষণ করুন (Save Upper Text)</span>
@@ -741,10 +738,10 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
           return (
             <div 
               key={project.id}
-              className="bg-white rounded-2xl overflow-hidden border border-stone-200 shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
+              className="bg-[#111318] rounded-2xl overflow-hidden border border-white/[0.08] hover:border-[#d4a762]/40 transition-all flex flex-col justify-between"
             >
               {/* Media Preview Box */}
-              <div className="relative h-48 w-full bg-stone-900 overflow-hidden flex items-center justify-center">
+              <div className="relative h-48 w-full bg-[#09090B] overflow-hidden flex items-center justify-center">
                 {cover ? (
                   <img 
                     src={cover} 
@@ -760,16 +757,16 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                 )}
                 
                 <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 flex-wrap">
-                  <span className="bg-black/75 backdrop-blur-md text-[#fdbf5e] text-[10px] font-black uppercase px-2.5 py-1 rounded-md border border-white/10">
+                  <span className="bg-black/80 backdrop-blur-md text-[#fdbf5e] text-[10px] font-black uppercase px-2.5 py-1 rounded-md border border-white/10">
                     {project.category === 'interior' ? 'ইন্টেরিয়র' : project.category === 'furniture' ? 'ফার্নিচার' : 'সম্পূর্ণ প্রজেক্ট'}
                   </span>
                   {project.isPublished !== false ? (
-                    <span className="bg-emerald-600/95 text-white text-[10px] font-black px-2 py-0.5 rounded-md flex items-center gap-1 shadow-xs border border-emerald-400/40">
+                    <span className="bg-emerald-600/95 text-white text-[10px] font-black px-2 py-0.5 rounded-md flex items-center gap-1 border border-emerald-400/40">
                       <CheckCircle className="w-3 h-3 text-emerald-200" />
                       <span>পাবলিক</span>
                     </span>
                   ) : (
-                    <span className="bg-amber-600/95 text-white text-[10px] font-black px-2 py-0.5 rounded-md flex items-center gap-1 shadow-xs border border-amber-400/40">
+                    <span className="bg-amber-600/95 text-white text-[10px] font-black px-2 py-0.5 rounded-md flex items-center gap-1 border border-amber-400/40">
                       <EyeOff className="w-3 h-3 text-amber-200" />
                       <span>ড্রাফট</span>
                     </span>
@@ -777,12 +774,12 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                 </div>
 
                 <div className="absolute top-2.5 right-2.5 flex items-center gap-1">
-                  <span className="bg-black/70 text-white text-[10px] font-mono px-2 py-0.5 rounded flex items-center gap-1 border border-white/10">
+                  <span className="bg-black/75 text-white text-[10px] font-mono tabular-nums px-2 py-0.5 rounded flex items-center gap-1 border border-white/10">
                     <ImageIcon className="w-3 h-3 text-amber-300" />
                     <span>{photoCount}</span>
                   </span>
                   {videoCount > 0 && (
-                    <span className="bg-red-600/90 text-white text-[10px] font-mono px-2 py-0.5 rounded flex items-center gap-1">
+                    <span className="bg-red-600/90 text-white text-[10px] font-mono tabular-nums px-2 py-0.5 rounded flex items-center gap-1">
                       <VideoIcon className="w-3 h-3" />
                       <span>{videoCount}</span>
                     </span>
@@ -790,12 +787,12 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                 </div>
 
                 <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between text-[11px] text-white/90 drop-shadow-md">
-                  <span className="flex items-center gap-1 truncate font-semibold">
+                  <span className="flex items-center gap-1 truncate font-semibold bg-black/50 px-2 py-0.5 rounded-md backdrop-blur-xs">
                     <MapPin className="w-3 h-3 text-[#fdbf5e]" />
                     <span className="truncate">{project.clientLocation}</span>
                   </span>
                   {project.completionDate && (
-                    <span className="text-[10px] font-mono bg-black/40 px-1.5 py-0.5 rounded">
+                    <span className="text-[10px] font-mono bg-black/60 px-1.5 py-0.5 rounded">
                       {project.completionDate}
                     </span>
                   )}
@@ -804,7 +801,7 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
 
               {/* Card Body */}
               <div className="p-4 flex flex-col flex-1">
-                <h4 className="font-extrabold text-stone-900 text-sm line-clamp-1">
+                <h4 className="font-extrabold text-white text-sm line-clamp-1">
                   {project.title}
                 </h4>
                 {project.titleEn && (
@@ -813,43 +810,42 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                   </p>
                 )}
                 
-                <p className="text-xs text-stone-600 line-clamp-2 mt-2 leading-relaxed">
+                <p className="text-xs text-stone-400 line-clamp-2 mt-2 leading-relaxed">
                   {project.description}
                 </p>
 
                 {project.clientName && (
-                  <p className="text-[11px] font-bold text-stone-700 mt-2">
+                  <p className="text-[11px] font-bold text-[#fdbf5e] mt-2">
                     ক্লায়েন্টঃ {project.clientName}
                   </p>
                 )}
 
                 {/* Card Action Buttons */}
-                <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
-                  {/* Dedicated Publish / Public Status Button */}
+                <div className="mt-4 pt-3 border-t border-white/[0.06] flex items-center justify-between gap-2">
                   <button
                     type="button"
                     disabled={publishingProjectId === project.id}
                     onClick={() => handleTogglePublish(project)}
-                    className={`font-black text-xs py-2 px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer border shadow-2xs disabled:opacity-50 disabled:cursor-not-allowed ${
+                    className={`font-black text-xs py-2 px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer border disabled:opacity-50 disabled:cursor-not-allowed ${
                       project.isPublished !== false
-                        ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-300'
-                        : 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-300'
+                        ? 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border-emerald-500/30'
+                        : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border-amber-500/30'
                     }`}
                     title={project.isPublished !== false ? 'ক্লিক করে আনপাবলিশ বা ড্রাফট করুন' : 'ক্লিক করে ওয়েবসাইটে পাবলিক করুন'}
                   >
                     {publishingProjectId === project.id ? (
                       <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-700" />
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-300" />
                         <span className="text-[11px]">আপডেট হচ্ছে...</span>
                       </>
                     ) : project.isPublished !== false ? (
                       <>
-                        <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
+                        <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
                         <span>Public (পাবলিক)</span>
                       </>
                     ) : (
                       <>
-                        <Globe className="w-3.5 h-3.5 text-amber-600" />
+                        <Globe className="w-3.5 h-3.5 text-amber-400" />
                         <span>Publish করুন</span>
                       </>
                     )}
@@ -857,15 +853,15 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
 
                   <button
                     onClick={() => handleOpenEditForm(project)}
-                    className="flex-1 bg-amber-50 hover:bg-amber-100 text-[#966b2d] font-bold text-xs py-2 px-3 rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer border border-amber-200"
+                    className="flex-1 bg-[#d4a762]/15 hover:bg-[#d4a762]/25 text-[#fdbf5e] font-bold text-xs py-2 px-3 rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer border border-[#d4a762]/30"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
-                    <span>এডিট করুন</span>
+                    <span>এডিট</span>
                   </button>
 
                   <button
                     onClick={() => requestDeleteProject(project)}
-                    className="bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs p-2 rounded-xl transition-colors flex items-center justify-center cursor-pointer border border-red-200"
+                    className="bg-red-500/15 hover:bg-red-500/25 text-red-300 font-bold text-xs p-2 rounded-xl transition-colors flex items-center justify-center cursor-pointer border border-red-500/30"
                     title="প্রজেক্ট ডিলিট করুন"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -880,12 +876,12 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
       </div>
 
       {projects.length === 0 && (
-        <div className="text-center py-16 bg-white rounded-3xl border border-stone-200">
-          <FolderCheck className="w-12 h-12 text-stone-300 mx-auto mb-3" />
-          <p className="text-base font-bold text-stone-700">কোনো সম্পন্ন প্রজেক্ট এখনো যুক্ত করা হয়নি।</p>
+        <div className="text-center py-16 bg-[#111318] rounded-3xl border border-white/[0.08]">
+          <FolderCheck className="w-12 h-12 text-stone-600 mx-auto mb-3" />
+          <p className="text-base font-bold text-stone-300">কোনো সম্পন্ন প্রজেক্ট এখনো যুক্ত করা হয়নি।</p>
           <button
             onClick={handleOpenAddForm}
-            className="mt-4 bg-[#1c1202] text-[#fdbf5e] text-xs font-black px-5 py-2.5 rounded-xl inline-flex items-center gap-2 cursor-pointer"
+            className="mt-4 bg-[#d4a762] text-[#09090B] text-xs font-black px-5 py-2.5 rounded-xl inline-flex items-center gap-2 cursor-pointer hover:brightness-110"
           >
             <Plus className="w-4 h-4" />
             <span>প্রথম প্রজেক্ট যুক্ত করুন</span>
@@ -896,24 +892,24 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
       {/* ADD / EDIT PROJECT MODAL FORM */}
       <AnimatePresence>
         {isFormOpen && (
-          <div className="fixed inset-0 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-50 animate-fade-in overflow-y-auto">
+          <div className="fixed inset-0 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-50 overflow-y-auto">
             <motion.div
               initial={{ scale: 0.96, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.96, opacity: 0 }}
-              className="bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-stone-200 overflow-hidden my-auto"
+              className="bg-[#111318] rounded-3xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-white/[0.1] overflow-hidden my-auto"
             >
               {/* Modal Header */}
-              <div className="px-6 py-4 bg-stone-50 border-b border-stone-200 flex items-center justify-between shrink-0">
+              <div className="px-6 py-4 bg-[#161920] border-b border-white/[0.08] flex items-center justify-between shrink-0">
                 <div className="flex items-center gap-2.5">
-                  <div className="h-8 w-8 rounded-lg bg-[#d4a762]/20 text-[#966b2d] flex items-center justify-center">
+                  <div className="h-8 w-8 rounded-lg bg-[#d4a762]/15 text-[#fdbf5e] border border-[#d4a762]/30 flex items-center justify-center">
                     {editingProjectId ? <Edit3 className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                   </div>
                   <div>
-                    <h3 className="text-base font-black text-stone-900">
+                    <h3 className="text-base font-black text-white">
                       {editingProjectId ? 'প্রজেক্ট এডিট করুন (Edit Project)' : 'নতুন সম্পন্ন প্রজেক্ট যুক্ত করুন (New Project)'}
                     </h3>
-                    <p className="text-[11px] text-stone-500 font-medium">
+                    <p className="text-[11px] text-stone-400 font-medium">
                       ছবি, ভিডিও এবং কাজের বিবরণ আপলোড করে সেভ করুন।
                     </p>
                   </div>
@@ -922,7 +918,7 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsFormOpen(false)}
-                  className="p-1.5 text-stone-400 hover:text-stone-800 hover:bg-stone-200 rounded-full transition-colors cursor-pointer"
+                  className="p-1.5 text-stone-400 hover:text-white hover:bg-white/[0.08] rounded-full transition-colors cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -935,7 +931,7 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div className="sm:col-span-2">
-                      <label className="block text-xs font-black text-stone-800 uppercase tracking-wide mb-1.5">
+                      <label className="block text-xs font-black text-stone-300 uppercase tracking-wide mb-1.5">
                         প্রজেক্টের নাম / টাইটেল (বাংলা)*
                       </label>
                       <input 
@@ -944,18 +940,18 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                         placeholder="যেমনঃ গুলশান ২ লাক্সারি ডুপ্লেক্স হোম ইন্টেরিয়র"
                         value={title}
                         onChange={(e) => setTitle(e.target.value)}
-                        className="w-full bg-stone-50 border border-stone-300 focus:border-[#d4a762] rounded-xl px-4 py-3 text-xs sm:text-sm text-stone-900 focus:outline-none focus:bg-white font-medium"
+                        className="w-full bg-[#09090B] border border-white/[0.1] focus:border-[#d4a762] rounded-xl px-4 py-3 text-xs sm:text-sm text-white focus:outline-none font-medium placeholder:text-stone-600"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-black text-stone-800 uppercase tracking-wide mb-1.5">
+                      <label className="block text-xs font-black text-stone-300 uppercase tracking-wide mb-1.5">
                         ক্যাটাগরি (Category)*
                       </label>
                       <select
                         value={category}
                         onChange={(e) => setCategory(e.target.value as ProjectCategory)}
-                        className="w-full bg-stone-50 border border-stone-300 focus:border-[#d4a762] rounded-xl px-4 py-3 text-xs sm:text-sm text-stone-900 focus:outline-none focus:bg-white font-medium cursor-pointer"
+                        className="w-full bg-[#09090B] border border-white/[0.1] focus:border-[#d4a762] rounded-xl px-4 py-3 text-xs sm:text-sm text-white focus:outline-none font-medium cursor-pointer"
                       >
                         <option value="full_project">সম্পূর্ণ প্রজেক্ট (Full Duplex/Home)</option>
                         <option value="interior">ইন্টেরিয়র ডিজাইন (Interior)</option>
@@ -966,7 +962,7 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-stone-600 uppercase tracking-wide mb-1.5">
+                      <label className="block text-xs font-bold text-stone-400 uppercase tracking-wide mb-1.5">
                         English Title (Optional)
                       </label>
                       <input 
@@ -974,12 +970,12 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                         placeholder="e.g. Gulshan Luxury Duplex Interior"
                         value={titleEn}
                         onChange={(e) => setTitleEn(e.target.value)}
-                        className="w-full bg-stone-50 border border-stone-300 focus:border-[#d4a762] rounded-xl px-4 py-2.5 text-xs text-stone-900 focus:outline-none focus:bg-white"
+                        className="w-full bg-[#09090B] border border-white/[0.1] focus:border-[#d4a762] rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none placeholder:text-stone-600"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-stone-600 uppercase tracking-wide mb-1.5">
+                      <label className="block text-xs font-bold text-stone-400 uppercase tracking-wide mb-1.5">
                         লোকেশন (Client Location)*
                       </label>
                       <input 
@@ -987,12 +983,12 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                         placeholder="যেমনঃ গুলশান ২, ঢাকা"
                         value={clientLocation}
                         onChange={(e) => setClientLocation(e.target.value)}
-                        className="w-full bg-stone-50 border border-stone-300 focus:border-[#d4a762] rounded-xl px-4 py-2.5 text-xs text-stone-900 focus:outline-none focus:bg-white"
+                        className="w-full bg-[#09090B] border border-white/[0.1] focus:border-[#d4a762] rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none placeholder:text-stone-600"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-stone-600 uppercase tracking-wide mb-1.5">
+                      <label className="block text-xs font-bold text-stone-400 uppercase tracking-wide mb-1.5">
                         সম্পন্নের তারিখ / মাস (Date)
                       </label>
                       <input 
@@ -1000,13 +996,13 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                         placeholder="যেমনঃ ফেব্রুয়ারি ২০২৬"
                         value={completionDate}
                         onChange={(e) => setCompletionDate(e.target.value)}
-                        className="w-full bg-stone-50 border border-stone-300 focus:border-[#d4a762] rounded-xl px-4 py-2.5 text-xs text-stone-900 focus:outline-none focus:bg-white"
+                        className="w-full bg-[#09090B] border border-white/[0.1] focus:border-[#d4a762] rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none placeholder:text-stone-600"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-stone-600 uppercase tracking-wide mb-1.5">
+                    <label className="block text-xs font-bold text-stone-400 uppercase tracking-wide mb-1.5">
                       গ্রাহক / ক্লায়েন্টের নাম (Client Name - Optional)
                     </label>
                     <input 
@@ -1014,14 +1010,14 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                       placeholder="যেমনঃ জনাব তারিকুল ইসলাম"
                       value={clientName}
                       onChange={(e) => setClientName(e.target.value)}
-                      className="w-full bg-stone-50 border border-stone-300 focus:border-[#d4a762] rounded-xl px-4 py-2.5 text-xs text-stone-900 focus:outline-none focus:bg-white"
+                      className="w-full bg-[#09090B] border border-white/[0.1] focus:border-[#d4a762] rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none placeholder:text-stone-600"
                     />
                   </div>
                 </div>
 
                 {/* 2. Project Description */}
                 <div>
-                  <label className="block text-xs font-black text-stone-800 uppercase tracking-wide mb-1.5">
+                  <label className="block text-xs font-black text-stone-300 uppercase tracking-wide mb-1.5">
                     প্রজেক্টের সংক্ষিপ্ত বিবরণ (Description in Bengali)*
                   </label>
                   <textarea 
@@ -1030,24 +1026,23 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                     placeholder="কাজের বিস্তারিত বিবরণ—যেমনঃ ফলস সিলিং, এম্বিয়েন্ট লাইটিং, সেগুন কাঠের খাট, ডাইনিং ইত্যাদি সম্পন্ন করে চাবি হস্তান্তর করা হয়েছে..."
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    className="w-full bg-stone-50 border border-stone-300 focus:border-[#d4a762] rounded-xl p-4 text-xs sm:text-sm text-stone-900 focus:outline-none focus:bg-white leading-relaxed font-medium"
+                    className="w-full bg-[#09090B] border border-white/[0.1] focus:border-[#d4a762] rounded-xl p-4 text-xs sm:text-sm text-white focus:outline-none leading-relaxed font-medium placeholder:text-stone-600"
                   />
                 </div>
 
-                {/* 3. VERY EASY PHOTO UPLOAD SECTION */}
-                <div className="bg-stone-50 p-5 rounded-2xl border border-stone-200 space-y-4">
+                {/* 3. PHOTO UPLOAD SECTION */}
+                <div className="bg-[#161920] p-5 rounded-2xl border border-white/[0.08] space-y-4">
                   <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                     <div>
-                      <h4 className="text-xs sm:text-sm font-black text-stone-900 flex items-center gap-1.5">
-                        <ImageIcon className="w-4 h-4 text-[#a07436]" />
+                      <h4 className="text-xs sm:text-sm font-black text-white flex items-center gap-1.5">
+                        <ImageIcon className="w-4 h-4 text-[#fdbf5e]" />
                         <span>প্রজেক্টের ছবি আপলোড (Upload Project Photos)</span>
                       </h4>
-                      <p className="text-[11px] text-stone-500 mt-0.5">
+                      <p className="text-[11px] text-stone-400 mt-0.5">
                         JPG, JPEG, PNG, WEBP ছবি সরাসরি সিলেক্ট করলেই Cloudinary-তে আপলোড হয়ে যাবে।
                       </p>
                     </div>
 
-                    {/* Hidden input for photo selection */}
                     <input 
                       ref={photoInputRef}
                       type="file"
@@ -1061,11 +1056,11 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                       type="button"
                       disabled={isUploadingPhoto}
                       onClick={() => photoInputRef.current?.click()}
-                      className="bg-stone-900 hover:bg-black text-[#fdbf5e] text-xs font-black px-4 py-2.5 rounded-xl flex items-center gap-2 shadow-xs transition-all active:scale-95 cursor-pointer disabled:opacity-50"
+                      className="bg-[#d4a762] hover:brightness-110 text-[#09090B] text-xs font-black px-4 py-2.5 rounded-xl flex items-center gap-2 shadow-xs transition-all active:scale-95 cursor-pointer disabled:opacity-50"
                     >
                       {isUploadingPhoto ? (
                         <>
-                          <Loader2 className="w-4 h-4 animate-spin text-[#fdbf5e]" />
+                          <Loader2 className="w-4 h-4 animate-spin text-[#09090B]" />
                           <span>আপলোড হচ্ছে...</span>
                         </>
                       ) : (
@@ -1078,15 +1073,15 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                   </div>
 
                   {isUploadingPhoto && (
-                    <div className="p-3.5 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-900 space-y-2">
+                    <div className="p-3.5 bg-amber-500/10 rounded-xl border border-amber-500/30 text-xs text-amber-200 space-y-2">
                       <div className="flex items-center justify-between font-bold">
                         <div className="flex items-center gap-2">
-                          <Loader2 className="w-4 h-4 animate-spin shrink-0 text-amber-600" />
+                          <Loader2 className="w-4 h-4 animate-spin shrink-0 text-[#fdbf5e]" />
                           <span>{uploadProgressText || 'ছবিগুলো Cloudinary-তে আপলোড করা হচ্ছে...'}</span>
                         </div>
-                        <span className="font-mono text-amber-800 font-black">{uploadProgressPercent}%</span>
+                        <span className="font-mono tabular-nums text-[#fdbf5e] font-black">{uploadProgressPercent}%</span>
                       </div>
-                      <div className="w-full bg-amber-200/70 rounded-full h-1.5 overflow-hidden">
+                      <div className="w-full bg-white/10 rounded-full h-1.5 overflow-hidden">
                         <div 
                           className="bg-[#d4a762] h-full rounded-full transition-all duration-200 ease-out"
                           style={{ width: `${uploadProgressPercent}%` }}
@@ -1095,14 +1090,13 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                     </div>
                   )}
 
-                  {/* Uploaded Photos Preview List */}
                   {photos.length > 0 ? (
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
                       {photos.map((url, idx) => (
                         <div 
                           key={idx} 
-                          className={`relative group rounded-xl overflow-hidden border-2 bg-white ${
-                            coverImage === url ? 'border-[#d4a762] ring-2 ring-[#d4a762]/30' : 'border-stone-200'
+                          className={`relative group rounded-xl overflow-hidden border-2 bg-[#09090B] ${
+                            coverImage === url ? 'border-[#d4a762] ring-2 ring-[#d4a762]/30' : 'border-white/[0.12]'
                           }`}
                         >
                           <img 
@@ -1114,21 +1108,20 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                           />
 
                           {coverImage === url && (
-                            <span className="absolute top-1 left-1 bg-[#d4a762] text-[#1c1202] text-[9px] font-black px-1.5 py-0.5 rounded shadow-sm">
+                            <span className="absolute top-1 left-1 bg-[#d4a762] text-[#09090B] text-[9px] font-black px-1.5 py-0.5 rounded shadow-sm">
                               কভার ছবি
                             </span>
                           )}
 
-                          {/* Hover action overlay */}
-                          <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 p-1">
+                          <div className="absolute inset-0 bg-black/70 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 p-1">
                             {coverImage !== url && (
                               <button
                                 type="button"
                                 onClick={() => setCoverImage(url)}
                                 title="কভার ছবি হিসেবে সেট করুন"
-                                className="p-1.5 bg-white/80 hover:bg-white text-stone-900 rounded-lg text-[10px] font-bold cursor-pointer"
+                                className="p-1.5 bg-[#161920] hover:bg-stone-800 text-white border border-white/15 rounded-lg text-[10px] font-bold cursor-pointer"
                               >
-                                <Star className="w-3.5 h-3.5 text-amber-500" />
+                                <Star className="w-3.5 h-3.5 text-amber-400" />
                               </button>
                             )}
                             <button
@@ -1146,30 +1139,29 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                   ) : (
                     <div 
                       onClick={() => photoInputRef.current?.click()}
-                      className="border-2 border-dashed border-stone-300 hover:border-[#d4a762] rounded-xl p-6 text-center cursor-pointer transition-colors bg-white/60"
+                      className="border-2 border-dashed border-white/[0.14] hover:border-[#d4a762] rounded-xl p-6 text-center cursor-pointer transition-colors bg-[#09090B]/60"
                     >
-                      <ImageIcon className="w-8 h-8 mx-auto mb-2 text-stone-400" />
-                      <p className="text-xs font-bold text-stone-700">ক্লিক করে প্রজেক্টের ছবি সিলেক্ট করুন</p>
-                      <p className="text-[10px] text-stone-400 mt-0.5">একসাথে একাধিক ছবি সিলেক্ট করতে পারেন (JPG, PNG, WebP)</p>
+                      <ImageIcon className="w-8 h-8 mx-auto mb-2 text-stone-500" />
+                      <p className="text-xs font-bold text-stone-300">ক্লিক করে প্রজেক্টের ছবি সিলেক্ট করুন</p>
+                      <p className="text-[10px] text-stone-500 mt-0.5">একসাথে একাধিক ছবি সিলেক্ট করতে পারেন (JPG, PNG, WebP)</p>
                     </div>
                   )}
                 </div>
 
-                {/* 4. VERY EASY VIDEO UPLOAD SECTION */}
-                <div className="bg-stone-50 p-5 rounded-2xl border border-stone-200 space-y-4">
+                {/* 4. VIDEO UPLOAD SECTION */}
+                <div className="bg-[#161920] p-5 rounded-2xl border border-white/[0.08] space-y-4">
                   <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                     <div>
-                      <h4 className="text-xs sm:text-sm font-black text-stone-900 flex items-center gap-1.5">
-                        <VideoIcon className="w-4 h-4 text-red-600" />
+                      <h4 className="text-xs sm:text-sm font-black text-white flex items-center gap-1.5">
+                        <VideoIcon className="w-4 h-4 text-red-400" />
                         <span>প্রজেক্টের ভিডিও আপলোড (Upload Project Video)</span>
                       </h4>
-                      <p className="text-[11px] text-stone-500 mt-0.5">
+                      <p className="text-[11px] text-stone-400 mt-0.5">
                         ১–২ মিনিটের MP4 ভিডিও সরাসরি Cloudinary-তে আপলোড করুন। (সর্বোচ্চ ১০০MB)
                       </p>
                     </div>
 
                     <div className="flex items-center gap-2">
-                      {/* Hidden input for video file */}
                       <input 
                         ref={videoInputRef}
                         type="file"
@@ -1200,24 +1192,23 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                   </div>
 
                   {isUploadingVideo && (
-                    <div className="p-3.5 bg-red-50 rounded-xl border border-red-200 text-xs text-red-900 space-y-2">
+                    <div className="p-3.5 bg-red-500/10 rounded-xl border border-red-500/30 text-xs text-red-200 space-y-2">
                       <div className="flex items-center justify-between font-bold">
                         <div className="flex items-center gap-2">
-                          <Loader2 className="w-4 h-4 animate-spin shrink-0 text-red-600" />
-                          <span>{uploadProgressText || 'ভিডিও Firebase Storage এ আপলোড হচ্ছে...'}</span>
+                          <Loader2 className="w-4 h-4 animate-spin shrink-0 text-red-400" />
+                          <span>{uploadProgressText || 'ভিডিও ক্লাউডে আপলোড হচ্ছে...'}</span>
                         </div>
-                        <span className="font-mono text-red-700 font-black">{uploadProgressPercent}%</span>
+                        <span className="font-mono tabular-nums text-red-300 font-black">{uploadProgressPercent}%</span>
                       </div>
-                      <div className="w-full bg-red-200/70 rounded-full h-1.5 overflow-hidden">
+                      <div className="w-full bg-white/10 rounded-full h-1.5 overflow-hidden">
                         <div 
-                          className="bg-red-600 h-full rounded-full transition-all duration-200 ease-out"
+                          className="bg-red-500 h-full rounded-full transition-all duration-200 ease-out"
                           style={{ width: `${uploadProgressPercent}%` }}
                         />
                       </div>
                     </div>
                   )}
 
-                  {/* Uploaded Videos List / Player Preview */}
                   {videos.length > 0 ? (
                     <div className="space-y-3 pt-2">
                       {videos.map((vidUrl, idx) => {
@@ -1226,23 +1217,23 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                           (idx === 0 && (!coverImage || coverImage.includes('unsplash.com')));
 
                         return (
-                          <div key={idx} className={`bg-white p-3.5 rounded-xl border-2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 ${
-                            isThisVideoCover ? 'border-[#d4a762] ring-2 ring-[#d4a762]/30 bg-amber-50/20' : 'border-stone-200'
+                          <div key={idx} className={`bg-[#09090B] p-3.5 rounded-xl border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 ${
+                            isThisVideoCover ? 'border-[#d4a762] ring-1 ring-[#d4a762]/30' : 'border-white/[0.1]'
                           }`}>
                             <div className="flex items-center gap-3 w-full sm:w-auto">
-                              <div className="h-16 w-24 bg-black rounded-lg overflow-hidden shrink-0 relative flex items-center justify-center border border-stone-300">
+                              <div className="h-16 w-24 bg-black rounded-lg overflow-hidden shrink-0 relative flex items-center justify-center border border-white/[0.1]">
                                 <video src={`${vidUrl}#t=0.5`} preload="metadata" muted playsInline className="h-full w-full object-cover pointer-events-none" />
                                 <div className="absolute inset-0 bg-black/25 flex items-center justify-center pointer-events-none">
                                   <Play className="w-4 h-4 fill-white text-white drop-shadow-md" />
                                 </div>
                               </div>
                               <div className="truncate">
-                                <p className="text-xs font-bold text-stone-900 flex items-center gap-1.5">
-                                  <Film className="w-3.5 h-3.5 text-red-600" />
+                                <p className="text-xs font-bold text-white flex items-center gap-1.5">
+                                  <Film className="w-3.5 h-3.5 text-red-400" />
                                   <span>ভিডিও #{idx + 1}</span>
                                   {isThisVideoCover && (
-                                    <span className="text-[10px] bg-[#d4a762] text-stone-950 font-black px-2 py-0.5 rounded-full">
-                                      ✓ প্রজেক্টের রিয়েল থাম্বনেইল
+                                    <span className="text-[10px] bg-[#d4a762] text-[#09090B] font-black px-2 py-0.5 rounded-full">
+                                      ✓ রিয়েল থাম্বনেইল
                                     </span>
                                   )}
                                 </p>
@@ -1260,18 +1251,18 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                                 }}
                                 className={`text-xs px-3 py-1.5 rounded-lg border font-bold flex items-center gap-1.5 cursor-pointer transition-all ${
                                   isThisVideoCover 
-                                    ? 'bg-[#d4a762] text-stone-950 border-[#d4a762] font-black shadow-xs' 
-                                    : 'bg-stone-50 hover:bg-stone-100 text-stone-700 border-stone-300'
+                                    ? 'bg-[#d4a762] text-[#09090B] border-[#d4a762] font-black' 
+                                    : 'bg-white/[0.04] hover:bg-white/[0.09] text-stone-300 border-white/[0.1]'
                                 }`}
                               >
-                                <Star className={`w-3.5 h-3.5 ${isThisVideoCover ? 'fill-stone-950' : 'text-amber-500'}`} />
-                                <span>{isThisVideoCover ? 'রিয়েল থাম্বনেইল সক্রিয়' : 'এই ভিডিও থাম্বনেইল সেট করুন'}</span>
+                                <Star className={`w-3.5 h-3.5 ${isThisVideoCover ? 'fill-[#09090B]' : 'text-amber-400'}`} />
+                                <span>{isThisVideoCover ? 'রিয়েল থাম্বনেইল সক্রিয়' : 'থাম্বনেইল সেট করুন'}</span>
                               </button>
 
                               <button
                                 type="button"
                                 onClick={() => requestDeleteVideo(idx)}
-                                className="text-xs text-red-600 hover:text-red-700 font-bold px-3 py-1.5 rounded-lg border border-red-200 hover:bg-red-50 flex items-center gap-1 cursor-pointer"
+                                className="text-xs text-red-300 hover:text-red-200 font-bold px-3 py-1.5 rounded-lg border border-red-500/30 hover:bg-red-500/15 flex items-center gap-1 cursor-pointer"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                                 <span>মুছুন</span>
@@ -1282,20 +1273,19 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                       })}
                     </div>
                   ) : (
-                    <div className="p-4 bg-stone-100/70 rounded-xl border border-dashed border-stone-200 text-center">
-                      <p className="text-xs text-stone-500 font-medium">
+                    <div className="p-4 bg-[#09090B]/60 rounded-xl border border-dashed border-white/[0.1] text-center">
+                      <p className="text-xs text-stone-400 font-medium">
                         কোনো ভিডিও এখনো যুক্ত করা হয়নি (ঐচ্ছিক)। সরাসরি "Upload Video" বাটনে চাপ দিয়ে ভিডিও ফাইল আপলোড করতে পারেন।
                       </p>
                     </div>
                   )}
 
-                  {/* Optional: Add video by direct link if admin has external link */}
                   <div className="pt-2">
                     {!showManualVideoInput ? (
                       <button
                         type="button"
                         onClick={() => setShowManualVideoInput(true)}
-                        className="text-[11px] text-[#966b2d] hover:underline font-bold cursor-pointer"
+                        className="text-[11px] text-[#fdbf5e] hover:underline font-bold cursor-pointer"
                       >
                         + ভিডিও লিংক বা ড্রাইভ URL দিয়ে যুক্ত করতে চান?
                       </button>
@@ -1306,19 +1296,19 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                           placeholder="ভিডিও URL পেস্ট করুন (যেমনঃ https://...mp4)"
                           value={manualVideoUrl}
                           onChange={(e) => setManualVideoUrl(e.target.value)}
-                          className="flex-1 bg-white border border-stone-300 rounded-xl px-3 py-2 text-xs text-stone-900 focus:outline-none focus:border-[#d4a762]"
+                          className="flex-1 bg-[#09090B] border border-white/[0.1] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#d4a762] placeholder:text-stone-600"
                         />
                         <button
                           type="button"
                           onClick={handleAddManualVideo}
-                          className="bg-stone-900 text-white text-xs font-bold px-3 py-2 rounded-xl cursor-pointer"
+                          className="bg-[#d4a762] text-[#09090B] text-xs font-black px-3 py-2 rounded-xl cursor-pointer"
                         >
                           যুক্ত করুন
                         </button>
                         <button
                           type="button"
                           onClick={() => setShowManualVideoInput(false)}
-                          className="text-stone-400 hover:text-stone-600 p-1 cursor-pointer"
+                          className="text-stone-400 hover:text-white p-1 cursor-pointer"
                         >
                           <X className="w-4 h-4" />
                         </button>
@@ -1329,13 +1319,13 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                 </div>
 
                 {/* 5. PUBLISH / VISIBILITY STATUS SELECTOR */}
-                <div className="bg-stone-50 p-4.5 rounded-2xl border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="bg-[#161920] p-4 rounded-2xl border border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <h5 className="text-xs sm:text-sm font-black text-stone-900 flex items-center gap-1.5">
-                      <Globe className="w-4 h-4 text-[#a07436]" />
+                    <h5 className="text-xs sm:text-sm font-black text-white flex items-center gap-1.5">
+                      <Globe className="w-4 h-4 text-[#fdbf5e]" />
                       <span>পাবলিক ভিজিবিলিটি স্ট্যাটাস (Public Status)</span>
                     </h5>
-                    <p className="text-[11px] text-stone-500 font-medium mt-0.5">
+                    <p className="text-[11px] text-stone-400 font-medium mt-0.5">
                       পাবলিক থাকলে ওয়েবসাইট ভিজিটররা হ্যান্ডওভার প্রজেক্ট গ্যালারিতে সরাসরি এটি দেখতে পাবেন।
                     </p>
                   </div>
@@ -1346,8 +1336,8 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                       onClick={() => setIsPublished(true)}
                       className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 cursor-pointer transition-all border ${
                         isPublished
-                          ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
-                          : 'bg-white text-stone-600 border-stone-300 hover:bg-stone-100'
+                          ? 'bg-emerald-600 text-white border-emerald-500 shadow-sm'
+                          : 'bg-[#09090B] text-stone-400 border-white/[0.1] hover:text-white'
                       }`}
                     >
                       <CheckCircle className="w-3.5 h-3.5" />
@@ -1358,8 +1348,8 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                       onClick={() => setIsPublished(false)}
                       className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 cursor-pointer transition-all border ${
                         !isPublished
-                          ? 'bg-amber-600 text-white border-amber-600 shadow-sm'
-                          : 'bg-white text-stone-600 border-stone-300 hover:bg-stone-100'
+                          ? 'bg-amber-600 text-white border-amber-500 shadow-sm'
+                          : 'bg-[#09090B] text-stone-400 border-white/[0.1] hover:text-white'
                       }`}
                     >
                       <EyeOff className="w-3.5 h-3.5" />
@@ -1371,11 +1361,11 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
               </form>
 
               {/* Modal Bottom Sticky Actions */}
-              <div className="px-6 py-4 bg-stone-50 border-t border-stone-200 flex items-center justify-between shrink-0">
+              <div className="px-6 py-4 bg-[#161920] border-t border-white/[0.08] flex items-center justify-between shrink-0">
                 <button
                   type="button"
                   onClick={() => setIsFormOpen(false)}
-                  className="text-xs font-bold text-stone-600 hover:text-stone-900 px-4 py-2.5 rounded-xl border border-stone-300 hover:bg-stone-100 transition-colors cursor-pointer"
+                  className="text-xs font-bold text-stone-300 hover:text-white px-4 py-2.5 rounded-xl border border-white/[0.1] hover:bg-white/[0.06] transition-colors cursor-pointer"
                 >
                   বাতিল করুন
                 </button>
@@ -1384,7 +1374,7 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                   type="button"
                   disabled={isSaving || isUploadingPhoto || isUploadingVideo}
                   onClick={handleSaveProject}
-                  className="bg-gradient-to-r from-[#1c1202] to-[#3a250a] hover:from-[#d4a762] hover:to-[#b07e35] text-[#fdbf5e] hover:text-white text-xs sm:text-sm font-black px-7 py-3 rounded-2xl shadow-md transition-all active:scale-95 cursor-pointer flex items-center gap-2 disabled:opacity-50"
+                  className="bg-gradient-to-r from-[#d4a762] to-[#b5843b] hover:brightness-110 text-[#09090B] text-xs sm:text-sm font-black px-7 py-3 rounded-2xl shadow-md transition-all active:scale-95 cursor-pointer flex items-center gap-2 disabled:opacity-50"
                 >
                   {isSaving ? (
                     <>
@@ -1408,21 +1398,21 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
       {/* CONFIRMATION MODAL FOR DELETIONS */}
       <AnimatePresence>
         {confirmModal.isOpen && (
-          <div className="fixed inset-0 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in">
+          <div className="fixed inset-0 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 z-50">
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200 text-center"
+              className="bg-[#111318] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-white/[0.1] text-center"
             >
-              <div className="h-14 w-14 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-4">
+              <div className="h-14 w-14 rounded-full bg-red-500/15 border border-red-500/30 text-red-400 flex items-center justify-center mx-auto mb-4">
                 <AlertTriangle className="w-7 h-7" />
               </div>
 
-              <h4 className="text-lg font-black text-stone-900 mb-2">
+              <h4 className="text-lg font-black text-white mb-2">
                 {confirmModal.title}
               </h4>
-              <p className="text-xs sm:text-sm text-stone-600 leading-relaxed mb-6">
+              <p className="text-xs sm:text-sm text-stone-400 leading-relaxed mb-6">
                 {confirmModal.message}
               </p>
 
@@ -1430,7 +1420,7 @@ export const AdminProjectManager: React.FC<AdminProjectManagerProps> = ({
                 <button
                   type="button"
                   onClick={() => setConfirmModal(prev => ({ ...prev, isOpen: false }))}
-                  className="flex-1 bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs py-3 px-4 rounded-xl transition-colors cursor-pointer"
+                  className="flex-1 bg-white/[0.06] hover:bg-white/[0.12] text-stone-200 border border-white/[0.08] font-bold text-xs py-3 px-4 rounded-xl transition-colors cursor-pointer"
                 >
                   না, বাতিল করুন
                 </button>

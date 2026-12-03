@@ -3,10 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { 
-  Search, 
-  ArrowUpDown, 
   Check, 
   MapPin, 
   Clock, 
@@ -14,45 +12,23 @@ import {
   Award, 
   Menu, 
   X, 
-  Info,
   ArrowRight,
   Flame,
   Settings,
-  Plus,
-  Trash2,
-  Edit2,
   Lock,
   Unlock,
   Save,
-  RefreshCw,
   Sparkles,
-  BarChart,
-  Eye,
-  EyeOff,
-  ShieldCheck,
-  Key,
   Timer,
-  CheckCircle,
-  CheckCircle2,
-  AlertCircle,
   ArrowUpRight,
-  Upload,
-  ChevronDown,
-  FolderCheck,
-  Globe,
-  ExternalLink,
-  Share2,
-  FileCheck,
-  Maximize2
+  ChevronDown
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { PRODUCTS, DEFAULT_COMPLETED_PROJECTS } from './data';
 import { Product, Category, CompletedProject } from './types';
 import ProjectStatsChart from './components/ProjectStatsChart';
 import { CompletedProjectsSection } from './components/CompletedProjectsSection';
-import AdminProductManager from './components/AdminProductManager';
 import { HandoverProjectsPage } from './components/HandoverProjectsPage';
-import { AdminProjectManager } from './components/AdminProjectManager';
 import { MaintenancePage } from './components/MaintenancePage';
 import { AdminDashboardPage } from './components/AdminDashboardPage';
 import { HomepageOfferBanner } from './components/HomepageOfferBanner';
@@ -90,10 +66,11 @@ import {
   mapRowToProject,
   mapRowToSiteSettings
 } from './lib/supabase';
-import { auth, db, ensureAuthSession } from './lib/firebase';
+import { auth, db, ensureAuthSession, isUserAdmin } from './lib/firebase';
 import { 
   signInWithEmailAndPassword, 
-  createUserWithEmailAndPassword, 
+  GoogleAuthProvider,
+  signInWithPopup,
   signOut, 
   onAuthStateChanged 
 } from 'firebase/auth';
@@ -204,16 +181,26 @@ export default function App() {
   const [sortBy, setSortBy] = useState<'default' | 'low-high' | 'high-low'>('default');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [activeModalImage, setActiveModalImage] = useState<string>('');
   const [showAllProducts, setShowAllProducts] = useState(false);
+  const headerMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (selectedProduct) {
-      setActiveModalImage(selectedProduct.imgUrl || (selectedProduct.images && selectedProduct.images[0]) || '');
-    } else {
-      setActiveModalImage('');
-    }
-  }, [selectedProduct]);
+    if (!isMobileMenuOpen) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsMobileMenuOpen(false);
+    };
+    const handleOutside = (e: MouseEvent) => {
+      if (headerMenuRef.current && !headerMenuRef.current.contains(e.target as Node)) {
+        setIsMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
+    document.addEventListener('mousedown', handleOutside);
+    return () => {
+      window.removeEventListener('keydown', handleEsc);
+      document.removeEventListener('mousedown', handleOutside);
+    };
+  }, [isMobileMenuOpen]);
 
   // Stats Target Counters - Synced with Firestore
   const [successTarget, setSuccessTarget] = useState<number>(() => {
@@ -446,11 +433,17 @@ export default function App() {
       await setDoc(doc(db, 'site_settings', 'current'), updatedSettings, { merge: true });
 
       try {
-        await fetch('/api/admin/lockdown', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: newVal ? 'manual' : 'unlock', adminEmail })
-        });
+        const idToken = auth.currentUser ? await auth.currentUser.getIdToken() : '';
+        if (idToken) {
+          await fetch('/api/admin/lockdown', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${idToken}`
+            },
+            body: JSON.stringify({ action: newVal ? 'manual' : 'unlock', adminEmail })
+          });
+        }
       } catch (srvErr) {
         console.warn('Server toggle note:', srvErr);
       }
@@ -502,17 +495,23 @@ export default function App() {
       await setDoc(doc(db, 'site_settings', 'current'), updatedSettings, { merge: true });
 
       try {
-        await fetch('/api/admin/lockdown', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: 'schedule',
-            durationMs: opt.ms,
-            durationValue: opt.value,
-            lockdownId,
-            adminEmail
-          })
-        });
+        const idToken = auth.currentUser ? await auth.currentUser.getIdToken() : '';
+        if (idToken) {
+          await fetch('/api/admin/lockdown', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${idToken}`
+            },
+            body: JSON.stringify({
+              action: 'schedule',
+              durationMs: opt.ms,
+              durationValue: opt.value,
+              lockdownId,
+              adminEmail
+            })
+          });
+        }
       } catch (srvErr) {
         console.warn('Server lockdown endpoint note:', srvErr);
       }
@@ -557,11 +556,17 @@ export default function App() {
       await setDoc(doc(db, 'site_settings', 'current'), updatedSettings, { merge: true });
 
       try {
-        await fetch('/api/admin/lockdown', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'unlock', adminEmail })
-        });
+        const idToken = auth.currentUser ? await auth.currentUser.getIdToken() : '';
+        if (idToken) {
+          await fetch('/api/admin/lockdown', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${idToken}`
+            },
+            body: JSON.stringify({ action: 'unlock', adminEmail })
+          });
+        }
       } catch (srvErr) {
         console.warn('Server unlock note:', srvErr);
       }
@@ -960,25 +965,21 @@ export default function App() {
 
   // Admin lock/unlock controls and Enhanced Security Safeguards
   const [isAdminUnlocked, setIsAdminUnlocked] = useState(false);
-  const [showAdminPanel, setShowAdminPanel] = useState(false);
+  const [isCloudAuthenticated, setIsCloudAuthenticated] = useState(false);
   const [adminEmail, setAdminEmail] = useState('');
   const [adminPassword, setAdminPassword] = useState('');
-  const [passcodeError, setPasscodeError] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [failedAttempts, setFailedAttempts] = useState(0);
   const [lockoutSeconds, setLockoutSeconds] = useState(0);
-  const [activeAdminTab, setActiveAdminTab] = useState<'products' | 'projects' | 'stats' | 'site_info'>('products');
-  const [adminCategoryFilter, setAdminCategoryFilter] = useState<'all' | 'furniture' | 'interior'>('all');
-  const [newPasscodeInput, setNewPasscodeInput] = useState('');
-  const [isUpdatingPasscode, setIsUpdatingPasscode] = useState(false);
 
-  // Master Admin Passcode (synchronized with Firestore or local backup)
+  // Master Admin Passcode (synchronized with Firestore only when signed in as verified admin)
   const [adminMasterPasscode, setAdminMasterPasscode] = useState<string>(() => {
     return localStorage.getItem('abed_master_passcode') || '';
   });
 
-  // Fetch remote master passcode if configured
+  // Subscribe to site_settings/admin_auth ONLY when Firebase Auth verifies an authorized admin
   useEffect(() => {
+    if (!isCloudAuthenticated || !isUserAdmin()) return;
     const unsub = onSnapshot(doc(db, 'site_settings', 'admin_auth'), (snap) => {
       if (snap.exists() && snap.data().masterPasscode) {
         setAdminMasterPasscode(snap.data().masterPasscode);
@@ -986,7 +987,7 @@ export default function App() {
       }
     }, (err) => console.warn('Admin auth snapshot note:', err));
     return () => unsub();
-  }, []);
+  }, [isCloudAuthenticated]);
 
   // Lockout Countdown Timer
   useEffect(() => {
@@ -997,16 +998,18 @@ export default function App() {
     return () => clearInterval(timer);
   }, [lockoutSeconds]);
 
+  const logoutRef = useRef<() => void>(() => {});
+
   // 15-Minute Inactivity Auto-Lock for strict security
   useEffect(() => {
     if (!isAdminUnlocked) return;
 
-    let timeoutId: any;
+    let timeoutId: ReturnType<typeof setTimeout>;
     const resetTimer = () => {
       clearTimeout(timeoutId);
       // 15 minutes = 900,000 milliseconds
       timeoutId = setTimeout(() => {
-        handleAdminLogout();
+        logoutRef.current();
         showNotification('নিরাপত্তার স্বার্থে ১৫ মিনিট নিষ্ক্রিয় থাকার পর এডমিন প্যানেলটি স্বয়ংক্রিয়ভাবে লক করা হয়েছে।', 'error');
       }, 15 * 60 * 1000);
     };
@@ -1023,7 +1026,7 @@ export default function App() {
 
   // Debounced sync for stats changes to Cloud Firestore
   useEffect(() => {
-    if (isAdminUnlocked) {
+    if (isAdminUnlocked && isUserAdmin()) {
       const timer = setTimeout(() => {
         setDoc(doc(db, 'project_stats', 'current'), {
           successTarget,
@@ -1039,12 +1042,15 @@ export default function App() {
     const isExplicitlyLoggedIn = sessionStorage.getItem('abed_admin_logged_in') === 'true';
 
     const unsubscribe = onAuthStateChanged(auth, (user) => {
-      // Only unlock if admin explicitly logged in during this active browser session
-      if (user && isExplicitlyLoggedIn && user.email) {
+      const trustedEmails = ['litona644@gmail.com', 'admin@abedfurniture.com'];
+      const userEmail = (user?.email || '').toLowerCase();
+      const verified = Boolean(user && trustedEmails.includes(userEmail));
+      setIsCloudAuthenticated(verified);
+
+      if (verified && isExplicitlyLoggedIn && user?.email) {
         setIsAdminUnlocked(true);
-        setPasscodeError(false);
         setAdminEmail(user.email);
-      } else {
+      } else if (!verified && !isExplicitlyLoggedIn) {
         setIsAdminUnlocked(false);
       }
     });
@@ -1080,6 +1086,49 @@ export default function App() {
     }
   };
 
+  // 1-Click Google Sign-In for Verified Administrators
+  const handleGoogleAdminSignIn = async () => {
+    if (lockoutSeconds > 0) {
+      showNotification(`অনেকবার ভুল চেষ্টা করা হয়েছে! অনুগ্রহ করে ${lockoutSeconds} সেকেন্ড অপেক্ষা করুন।`, 'error');
+      return;
+    }
+
+    const trustedEmails = ['litona644@gmail.com', 'admin@abedfurniture.com'];
+    try {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      const cred = await signInWithPopup(auth, provider);
+      const email = (cred.user?.email || '').toLowerCase();
+
+      if (!trustedEmails.includes(email)) {
+        await signOut(auth);
+        setIsCloudAuthenticated(false);
+        showNotification(`"${email}" অ্যাকাউন্টটির এডমিন অ্যাক্সেসের অনুমতি নেই! অনুমোদিত এডমিন গুগল অ্যাকাউন্ট ব্যবহার করুন।`, 'error');
+        return;
+      }
+
+      sessionStorage.setItem('abed_admin_logged_in', 'true');
+      setIsCloudAuthenticated(true);
+      setIsAdminUnlocked(true);
+      setAdminEmail(cred.user.email || email);
+      setFailedAttempts(0);
+      registerAdminSession(cred.user.email || email);
+      showNotification('Google অ্যাকাউন্টের মাধ্যমে ফায়ারবেস ক্লাউডে সফলভাবে সাইন-ইন সম্পন্ন হয়েছে!');
+      seedFirestoreIfEmpty();
+    } catch (err: any) {
+      if (err?.code === 'auth/popup-closed-by-user') return;
+      if (err?.code === 'auth/popup-blocked') {
+        showNotification('ব্রাউজার পপআপ ব্লক করেছে! অনুগ্রহ করে পপআপ অনুমতি দিন অথবা ইমেইল-পাসওয়ার্ড ব্যবহার করুন।', 'error');
+        return;
+      }
+      if (err?.code === 'auth/unauthorized-domain') {
+        showNotification('এই ডোমেইনটি Firebase Auth-এ অনুমোদিত নয়। অনুগ্রহ করে ইমেইল/পাসওয়ার্ড দিয়ে লগইন করুন।', 'error');
+        return;
+      }
+      showNotification(err?.message || 'Google সাইন-ইন ব্যর্থ হয়েছে।', 'error');
+    }
+  };
+
   // Secure Admin Login Handler with Rate Limiting & Zero Hardcoded Credentials
   const handleAdminLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1103,9 +1152,8 @@ export default function App() {
       try {
         await signInWithEmailAndPassword(auth, cleanEmail, cleanPassword);
         sessionStorage.setItem('abed_admin_logged_in', 'true');
+        setIsCloudAuthenticated(true);
         setIsAdminUnlocked(true);
-        setShowAdminPanel(true);
-        setPasscodeError(false);
         setFailedAttempts(0);
         registerAdminSession(cleanEmail);
         showNotification('এডমিন হিসেবে সফলভাবে ফায়ারবেসে লগইন হয়েছেন!');
@@ -1115,18 +1163,16 @@ export default function App() {
         // If email sign-in failed, check if passcode matches remote master passcode
         if (adminMasterPasscode && cleanPassword === adminMasterPasscode) {
           sessionStorage.setItem('abed_admin_logged_in', 'true');
+          setIsCloudAuthenticated(false);
           setIsAdminUnlocked(true);
-          setShowAdminPanel(true);
-          setPasscodeError(false);
           setFailedAttempts(0);
           registerAdminSession(cleanEmail || 'litona644@gmail.com');
-          showNotification('মাস্টার পাসকোড যাচাই সফল! এডমিন প্যানেল আনলক হয়েছে।');
+          showNotification('মাস্টার পাসকোড যাচাই সফল! ক্লাউড সেভের জন্য Google Sign-In ব্যবহার করুন।');
           return;
         }
 
         const nextFailures = failedAttempts + 1;
         setFailedAttempts(nextFailures);
-        setPasscodeError(true);
 
         if (nextFailures >= 5) {
           setLockoutSeconds(60);
@@ -1146,17 +1192,15 @@ export default function App() {
     // 2. Direct Master Passcode Verification (when logging in via passcode)
     if (adminMasterPasscode && cleanPassword === adminMasterPasscode) {
       sessionStorage.setItem('abed_admin_logged_in', 'true');
+      setIsCloudAuthenticated(false);
       setIsAdminUnlocked(true);
-      setShowAdminPanel(true);
-      setPasscodeError(false);
       setFailedAttempts(0);
       registerAdminSession('litona644@gmail.com');
-      showNotification('মাস্টার পাসকোড যাচাই সফল! এডমিন প্যানেল আনলক হয়েছে।');
+      showNotification('মাস্টার পাসকোড যাচাই সফল! ক্লাউড সেভের জন্য Google Sign-In ব্যবহার করুন।');
       return;
     } else {
       const nextFailures = failedAttempts + 1;
       setFailedAttempts(nextFailures);
-      setPasscodeError(true);
       if (nextFailures >= 5) {
         setLockoutSeconds(60);
         setFailedAttempts(0);
@@ -1183,11 +1227,11 @@ export default function App() {
       localStorage.setItem('abed_master_passcode', trimmed);
       showNotification('মাস্টার পাসকোড সফলভাবে আপডেট হয়েছে!', 'success');
       return true;
-    } catch (err: any) {
+    } catch {
       setAdminMasterPasscode(trimmed);
       localStorage.setItem('abed_master_passcode', trimmed);
-      showNotification('মাস্টার পাসকোড সংরক্ষণ করা হয়েছে (লোকাল স্টোরেজ)।', 'success');
-      return true;
+      showNotification('মাস্টার পাসকোড লোকালি সংরক্ষণ করা হয়েছে। ক্লাউডে সেভ করতে Google-এ সাইন-ইন করুন।', 'error');
+      return false;
     }
   };
 
@@ -1200,31 +1244,40 @@ export default function App() {
     } catch (e) {
       console.error('Sign out error:', e);
     }
+    setIsCloudAuthenticated(false);
     setIsAdminUnlocked(false);
-    setShowAdminPanel(false);
     setAdminPassword('');
     setShowPassword(false);
     showNotification('এডমিন প্যানেলটি সুরক্ষিতভাবে লক করে সেশন সাইনআউট সম্পন্ন হয়েছে!');
   };
+  logoutRef.current = handleAdminLogout;
 
-  // Save Site Settings to Supabase Database (with Firestore backup)
+  // Save Site Settings to Database
   const handleSaveSiteSettings = async () => {
     try {
-      // 1. Save to Supabase
+      let cloudSaved = false;
       try {
-        await saveSiteSettingsToSupabase(siteSettings);
+        if (isSupabaseConfigured) {
+          await saveSiteSettingsToSupabase(siteSettings);
+          cloudSaved = true;
+        }
       } catch (sbErr) {
         console.warn('Supabase save site_settings note:', sbErr);
       }
 
-      // 2. Also keep Firebase in sync if available
       try {
         await setDoc(doc(db, 'site_settings', 'current'), siteSettings, { merge: true });
+        cloudSaved = true;
       } catch (fbErr) {
         console.warn('Firebase save site_settings note:', fbErr);
       }
 
-      showNotification('কোম্পানি ব্র্যান্ডিং ইনফো সফলভাবে ডাটাবেজে সংরক্ষণ ও আপডেট করা হয়েছে!');
+      if (!cloudSaved && !isUserAdmin()) {
+        showNotification('লোকালি সেভ হয়েছে। ক্লাউড ডাটাবেজে সেভ করতে Google বা Email দিয়ে সাইন-ইন করুন।', 'error');
+        return;
+      }
+
+      showNotification('সেটিংস সফলভাবে ডাটাবেজে সংরক্ষণ ও আপডেট করা হয়েছে!');
     } catch (err) {
       console.error('Error saving site settings:', err);
       showNotification('সেটিংস সংরক্ষণে সমস্যা হয়েছে। অনুগ্রহ করে ইন্টারনেট ও অনুমতি যাচাই করুন।', 'error');
@@ -1266,9 +1319,14 @@ export default function App() {
         images: resolvedGallery
       };
 
+      let cloudSaved = false;
+
       // 1. Save to Supabase Database (if configured)
       try {
-        await saveProductToSupabase(normalizedProduct);
+        if (isSupabaseConfigured) {
+          await saveProductToSupabase(normalizedProduct);
+          cloudSaved = true;
+        }
       } catch (sbErr) {
         console.warn('Supabase product create note:', sbErr);
       }
@@ -1286,29 +1344,31 @@ export default function App() {
           gallery: resolvedGallery
         };
         await setDoc(doc(db, 'products', normalizedProduct.id), payload);
+        cloudSaved = true;
       } catch (fbErr) {
         console.warn('Firebase product create note:', fbErr);
       }
 
       setProducts(prev => [normalizedProduct, ...prev.filter(p => p.id !== normalizedProduct.id)]);
       localStorage.setItem('abed_products', JSON.stringify([normalizedProduct, ...products.filter(p => p.id !== normalizedProduct.id)]));
-      showNotification('নতুন পণ্যটি সফলভাবে সংগ্রহশালায় যুক্ত করা হয়েছে!');
+      if (!cloudSaved && !isUserAdmin()) {
+        showNotification('লোকালি যুক্ত হয়েছে। ক্লাউড ডাটাবেজে সেভ করতে Google Sign-In ব্যবহার করুন।', 'error');
+      } else {
+        showNotification('নতুন পণ্যটি সফলভাবে সংগ্রহশালায় যুক্ত করা হয়েছে!');
+      }
     } catch (err) {
       console.error('Error creating product:', err);
-      setProducts(prev => [newProduct, ...prev.filter(p => p.id !== newProduct.id)]);
-      showNotification('নতুন পণ্যটি সফলভাবে সংগ্রহশালায় যুক্ত করা হয়েছে!');
+      showNotification('পণ্যটি যুক্ত করতে সমস্যা হয়েছে।', 'error');
     }
   };
 
   const handleProductUpdate = async (updatedProduct: Product) => {
     try {
-      // Find existing product to safeguard against accidental image loss
       const existingProduct = products.find(p => p.id === updatedProduct.id);
       const previousImage = existingProduct ? getProductMainImage(existingProduct) : '';
       const previousGallery = existingProduct ? getProductGalleryImages(existingProduct) : [];
 
       let resolvedMain = getProductMainImage(updatedProduct);
-      // If updated product fell back to default placeholder but previous product had a custom image, keep previous!
       if (resolvedMain === DEFAULT_PRODUCT_FALLBACK_IMAGE && previousImage && previousImage !== DEFAULT_PRODUCT_FALLBACK_IMAGE) {
         resolvedMain = previousImage;
       }
@@ -1324,9 +1384,14 @@ export default function App() {
         images: resolvedGallery
       };
 
+      let cloudSaved = false;
+
       // 1. Update in Supabase Database (if configured)
       try {
-        await saveProductToSupabase(normalizedProduct);
+        if (isSupabaseConfigured) {
+          await saveProductToSupabase(normalizedProduct);
+          cloudSaved = true;
+        }
       } catch (sbErr) {
         console.warn('Supabase product update note:', sbErr);
       }
@@ -1344,25 +1409,34 @@ export default function App() {
           gallery: resolvedGallery
         };
         await setDoc(doc(db, 'products', normalizedProduct.id), payload, { merge: true });
+        cloudSaved = true;
       } catch (fbErr) {
         console.warn('Firebase product update note:', fbErr);
       }
 
       setProducts(prev => prev.map(p => p.id === normalizedProduct.id ? normalizedProduct : p));
       localStorage.setItem('abed_products', JSON.stringify(products.map(p => p.id === normalizedProduct.id ? normalizedProduct : p)));
-      showNotification('পণ্যটির তথ্য সফলভাবে আপডেট করা হয়েছে!');
+      if (!cloudSaved && !isUserAdmin()) {
+        showNotification('লোকালি আপডেট হয়েছে। ক্লাউড ডাটাবেজে সেভ করতে Google Sign-In ব্যবহার করুন।', 'error');
+      } else {
+        showNotification('পণ্যটির তথ্য সফলভাবে আপডেট করা হয়েছে!');
+      }
     } catch (err) {
       console.error('Error updating product:', err);
-      setProducts(prev => prev.map(p => p.id === updatedProduct.id ? updatedProduct : p));
-      showNotification('পণ্যটির তথ্য সফলভাবে আপডেট করা হয়েছে!');
+      showNotification('পণ্য আপডেট করতে সমস্যা হয়েছে।', 'error');
     }
   };
 
   const handleProductDelete = async (id: string, nameBn: string) => {
     try {
+      let cloudDeleted = false;
+
       // 1. Delete from Supabase Database
       try {
-        await deleteProductFromSupabase(id);
+        if (isSupabaseConfigured) {
+          await deleteProductFromSupabase(id);
+          cloudDeleted = true;
+        }
       } catch (sbErr) {
         console.warn('Supabase product delete note:', sbErr);
       }
@@ -1371,45 +1445,53 @@ export default function App() {
       try {
         await ensureAuthSession();
         await deleteDoc(doc(db, 'products', id));
+        cloudDeleted = true;
       } catch (fbErr) {
         console.warn('Firebase product delete note:', fbErr);
       }
 
       setProducts(prev => prev.filter(p => p.id !== id));
       localStorage.setItem('abed_products', JSON.stringify(products.filter(p => p.id !== id)));
-      showNotification(`"${nameBn}" পণ্যটি সফলভাবে ডিলিট করা হয়েছে!`);
+      if (!cloudDeleted && !isUserAdmin()) {
+        showNotification(`"${nameBn}" লোকালি সরানো হয়েছে। ক্লাউড ডাটাবেজ থেকে ডিলিট করতে Google Sign-In ব্যবহার করুন।`, 'error');
+      } else {
+        showNotification(`"${nameBn}" পণ্যটি সফলভাবে ডিলিট করা হয়েছে!`);
+      }
     } catch (err) {
       console.error('Error deleting product:', err);
-      setProducts(prev => prev.filter(p => p.id !== id));
-      showNotification(`"${nameBn}" পণ্যটি সফলভাবে ডিলিট করা হয়েছে!`);
+      showNotification(`"${nameBn}" পণ্যটি ডিলিট করতে সমস্যা হয়েছে।`, 'error');
     }
   };
 
   const resetAllToDefaults = async () => {
-    if (window.confirm('আপনি কি নিশ্চিত যে সমস্ত কাস্টম ডেটা এবং সেটিংস মুছে ফেলে ডিফল্ট সেটিংসে ফিরে যেতে চান?')) {
-      localStorage.removeItem('abed_products');
-      localStorage.removeItem('abed_settings');
-      localStorage.removeItem('abed_success_target');
-      localStorage.removeItem('abed_pending_target');
-      
-      try {
-        for (const prod of PRODUCTS) {
-          await setDoc(doc(db, 'products', prod.id), prod);
-        }
-        await setDoc(doc(db, 'site_settings', 'current'), DEFAULT_SETTINGS);
-        await setDoc(doc(db, 'project_stats', 'current'), { successTarget: 800, pendingTarget: 7 });
-      } catch (err) {
-        console.warn('Firestore reset note:', err);
-      }
+    localStorage.removeItem('abed_products');
+    localStorage.removeItem('abed_settings');
+    localStorage.removeItem('abed_success_target');
+    localStorage.removeItem('abed_pending_target');
 
-      // Reload states
-      setProducts(PRODUCTS);
-      setSiteSettings(DEFAULT_SETTINGS);
-      setSuccessTarget(800);
-      setPendingTarget(7);
-      
-      showNotification('সমস্ত ডেটা ডিফল্ট লেভেলে সফলভাবে রিস্টোর করা হয়েছে!');
+    let cloudReset = false;
+    try {
+      for (const prod of PRODUCTS) {
+        await setDoc(doc(db, 'products', prod.id), prod);
+      }
+      await setDoc(doc(db, 'site_settings', 'current'), DEFAULT_SETTINGS);
+      await setDoc(doc(db, 'project_stats', 'current'), { successTarget: 800, pendingTarget: 7 });
+      cloudReset = true;
+    } catch (err) {
+      console.warn('Firestore reset note:', err);
     }
+
+    // Reload states
+    setProducts(PRODUCTS);
+    setSiteSettings(DEFAULT_SETTINGS);
+    setSuccessTarget(800);
+    setPendingTarget(7);
+
+    showNotification(
+      cloudReset
+        ? 'সমস্ত ডেটা ডিফল্ট লেভেলে সফলভাবে রিস্টোর করা হয়েছে!'
+        : 'লোকাল ডেটা রিস্টোর হয়েছে (ক্লাউড সিঙ্কের জন্য Google Sign-In প্রয়োজন)।'
+    );
   };
 
   // Filter products based on category and search query
@@ -1458,6 +1540,8 @@ export default function App() {
     return (
       <AdminDashboardPage
         isAdminUnlocked={isAdminUnlocked}
+        isCloudAuthenticated={isCloudAuthenticated}
+        onGoogleSignIn={handleGoogleAdminSignIn}
         adminEmail={adminEmail}
         setAdminEmail={setAdminEmail}
         adminPassword={adminPassword}
@@ -1538,7 +1622,6 @@ export default function App() {
   }
 
   // Product Lightbox Modal superseded by dedicated mobile-shaped ProductDetailsPage
-  const renderProductLightbox = () => null;
 
   // Dedicated View for Furniture Catalog (/furniture)
   if (currentView === 'furniture') {
@@ -1749,12 +1832,12 @@ export default function App() {
         </div>
       )}
       
-      {/* HEADER SECTION WITH THE BRAND NAME "Abed Furniture & Interior" IN THE TOP MENU BAR */}
-      <header className="bg-gradient-to-r from-[#170f01] via-[#2d1e05] to-[#170f01] text-white sticky top-0 z-40 shadow-xl border-b border-[#d4a762]/25 px-4 md:px-8 py-2 md:py-3 animate-none">
-        <div className="max-w-7xl mx-auto flex justify-between items-center">
+      {/* HEADER SECTION: Unchanged on Mobile, Full Brand Name + Clean Hamburger Menu on PC/Laptop */}
+      <header ref={headerMenuRef} className="bg-gradient-to-r from-[#170f01] via-[#2d1e05] to-[#170f01] text-white sticky top-0 z-40 shadow-xl border-b border-[#d4a762]/25 px-4 md:px-8 py-2 md:py-3 animate-none">
+        <div className="max-w-7xl mx-auto flex justify-between items-center gap-4">
           
-          {/* Logo & Branding - Clean static luxury presentation without shining animation */}
-          <div className="flex items-center gap-2 xs:gap-3 sm:gap-4 md:gap-5 cursor-pointer max-w-[82%] sm:max-w-full" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+          {/* Logo & Branding - Mobile unchanged; PC/Laptop shows FULL brand name without any dots */}
+          <div className="flex items-center gap-2 xs:gap-3 sm:gap-4 md:gap-5 cursor-pointer max-w-[82%] sm:max-w-full md:max-w-none md:shrink-0" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
             <div className="h-14 xs:h-17 sm:h-20 md:h-24 lg:h-28 w-auto bg-white rounded-xl p-1 shadow-md border-2 border-[#d4a762] hover:scale-105 transition-transform duration-300 shrink-0">
               <img 
                 src="https://i.ibb.co.com/S4ZB9S14/ABED-FURNITURE-LOGO.jpg" 
@@ -1763,8 +1846,8 @@ export default function App() {
                 referrerPolicy="no-referrer"
               />
             </div>
-            <div className="flex flex-col select-none justify-center space-y-1.5 min-w-0">
-              <h1 id="brand-header" className="text-[13px] xs:text-[16px] sm:text-xl md:text-2xl lg:text-3xl xl:text-4xl tracking-tight uppercase leading-none font-outfit font-black truncate">
+            <div className="flex flex-col select-none justify-center space-y-1.5 min-w-0 md:min-w-fit md:overflow-visible">
+              <h1 id="brand-header" className="text-[13px] xs:text-[16px] sm:text-xl md:text-2xl lg:text-3xl xl:text-4xl tracking-tight uppercase leading-none font-outfit font-black truncate md:overflow-visible md:whitespace-nowrap">
                 <span className="font-extrabold text-[#fdbf5e]">{siteSettings.brandNameLeft}</span>{' '}
                 <span className="font-bold text-stone-100">{siteSettings.brandNameRight}</span>
               </h1>
@@ -1776,107 +1859,148 @@ export default function App() {
             </div>
           </div>
 
-          {/* Desktop Nav Items - All Crawlable SEO Routes */}
-          <nav className="hidden md:flex items-center gap-4 lg:gap-6 font-outfit text-xs lg:text-sm font-semibold">
-            <a 
-              href="/"
-              onClick={(e) => {
-                e.preventDefault();
-                if (currentView !== 'home') navigateTo('home');
-                scrollToSection('hero');
-              }} 
-              className="hover:text-[#d4a762] transition-colors cursor-pointer text-[#fffaf0] font-sans font-black text-sm"
-            >
-              হোমপেজ
-            </a>
-            <a 
-              href="/furniture"
-              onClick={(e) => {
-                e.preventDefault();
-                navigateTo('furniture');
-              }} 
-              className="hover:text-[#d4a762] transition-colors cursor-pointer text-[#fffaf0]"
-            >
-              ফার্নিচার
-            </a>
-            <a 
-              href="/interior-design"
-              onClick={(e) => {
-                e.preventDefault();
-                navigateTo('interior-design');
-              }} 
-              className="hover:text-[#d4a762] transition-colors cursor-pointer text-[#fffaf0]"
-            >
-              ইন্টেরিয়র
-            </a>
-            <a 
-              href="/custom-furniture"
-              onClick={(e) => {
-                e.preventDefault();
-                navigateTo('custom-furniture');
-              }} 
-              className="hover:text-[#d4a762] transition-colors cursor-pointer text-[#fffaf0]"
-            >
-              কাস্টম ফার্নিচার
-            </a>
-            <a 
-              href="/handover-projects"
-              onClick={(e) => {
-                e.preventDefault();
-                navigateTo('handover-projects');
-              }} 
-              className="handover-mini-shine hover:text-[#fff4d6] text-[#fdbf5e] transition-all cursor-pointer font-bold flex items-center gap-2 bg-gradient-to-r from-[#2a1b05] via-[#3d2708] to-[#2a1b05] hover:scale-105 active:scale-95 px-3.5 py-1.5 rounded-xl border border-[#d4a762]/70 shadow-[0_2px_14px_rgba(212,167,98,0.4)] group"
-              title="আমাদের হস্তান্তরিত প্রজেক্টসমূহ দেখুন"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-[#ffe699] animate-sparkle-twinkle shrink-0" />
-              <span className="font-outfit tracking-wide text-xs">Handover Projects</span>
-              <span className="text-[9.5px] bg-[#d4a762] text-[#1a1200] font-black px-1.5 py-0.2 rounded-full uppercase tracking-tighter">TAG</span>
-            </a>
-            <a 
-              href="/about"
-              onClick={(e) => {
-                e.preventDefault();
-                navigateTo('about');
-              }} 
-              className="hover:text-[#d4a762] transition-colors cursor-pointer text-[#fffaf0]"
-            >
-              পরিচিতি
-            </a>
-            <a 
-              href="/contact"
-              onClick={(e) => {
-                e.preventDefault();
-                navigateTo('contact');
-              }} 
-              className="hover:text-[#d4a762] transition-colors cursor-pointer text-[#fffaf0]"
-            >
-              যোগাযোগ
-            </a>
-          </nav>
-
-          {/* Right Action Button */}
-          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+          {/* Right Action Trigger: Mobile keeps compact icon button; PC/Laptop shows clean Menu Hamburger trigger */}
+          <div className="relative flex items-center gap-2 sm:gap-4 shrink-0">
             <button 
-              onClick={() => scrollToSection('products')}
-              className="hidden lg:inline-block bg-gradient-to-r from-[#d4a762] to-[#ecbe7b] hover:from-[#ecbe7b] hover:to-[#d4a762] text-[#1a1200] font-extrabold text-xs px-5 py-2.5 rounded-full shadow-md transition-all cursor-pointer"
-            >
-              EXPLORE
-            </button>
-            
-            {/* Mobile menu trigger */}
-            <button 
+              type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="p-2 text-white hover:text-[#d4a762] transition-colors cursor-pointer rounded-lg bg-white/5"
+              className="p-2 md:px-4 md:py-2.5 text-white hover:text-[#d4a762] transition-colors cursor-pointer rounded-lg md:rounded-xl bg-white/5 md:bg-white/[0.06] md:hover:bg-white/[0.12] md:border md:border-[#d4a762]/35 flex items-center gap-2"
               aria-label="Toggle menu"
+              aria-expanded={isMobileMenuOpen}
             >
-              {isMobileMenuOpen ? <X className="w-5.5 h-5.5" /> : <Menu className="w-5.5 h-5.5" />}
+              {isMobileMenuOpen ? <X className="w-5.5 h-5.5 md:text-[#fdbf5e]" /> : <Menu className="w-5.5 h-5.5 md:text-[#fdbf5e]" />}
+              <span className="hidden md:inline font-outfit text-xs font-extrabold uppercase tracking-wider text-[#fdbf5e]">
+                {isMobileMenuOpen ? 'Close' : 'Menu'}
+              </span>
             </button>
+
+            {/* Desktop Hamburger Dropdown Panel (PC / Laptop Only — Mobile Drawer Below Remains Untouched) */}
+            <AnimatePresence>
+              {isMobileMenuOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -10, scale: 0.98 }}
+                  transition={{ duration: 0.18 }}
+                  className="hidden md:flex flex-col gap-1.5 absolute right-0 top-full mt-3 w-80 lg:w-96 bg-[#180e01]/98 backdrop-blur-xl border border-[#d4a762]/35 rounded-2xl p-4 text-white z-50 shadow-2xl"
+                >
+                  <div className="border-b border-[#d4a762]/20 pb-3 mb-1">
+                    <h2 className="text-sm font-black text-[#fdbf5e] tracking-wide font-outfit">
+                      {siteSettings.brandNameLeft} {siteSettings.brandNameRight}
+                    </h2>
+                    <p className="text-[11px] text-stone-300 font-medium mt-0.5">
+                      {siteSettings.tagline}
+                    </p>
+                  </div>
+
+                  <a 
+                    href="/"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setIsMobileMenuOpen(false);
+                      if (currentView !== 'home') navigateTo('home');
+                      scrollToSection('hero');
+                    }} 
+                    className="text-left py-2.5 px-3 rounded-xl font-bold text-stone-100 hover:bg-white/[0.06] hover:text-[#fdbf5e] flex justify-between items-center transition-colors font-outfit text-xs tracking-wider cursor-pointer"
+                  >
+                    <span>HOME</span>
+                    <span className="text-[12px] text-[#d4a762] font-bold font-sans">হোমপেজ</span>
+                  </a>
+                  <a 
+                    href="/furniture"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setIsMobileMenuOpen(false);
+                      navigateTo('furniture');
+                    }} 
+                    className="text-left py-2.5 px-3 rounded-xl font-bold text-stone-100 hover:bg-white/[0.06] hover:text-[#fdbf5e] flex justify-between items-center transition-colors font-outfit text-xs tracking-wider cursor-pointer"
+                  >
+                    <span>FURNITURE</span>
+                    <span className="text-[12px] text-[#d4a762] font-bold font-sans">ফার্নিচার ক্যাটালগ</span>
+                  </a>
+                  <a 
+                    href="/interior-design"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setIsMobileMenuOpen(false);
+                      navigateTo('interior-design');
+                    }} 
+                    className="text-left py-2.5 px-3 rounded-xl font-bold text-stone-100 hover:bg-white/[0.06] hover:text-[#fdbf5e] flex justify-between items-center transition-colors font-outfit text-xs tracking-wider cursor-pointer"
+                  >
+                    <span>INTERIOR DESIGN</span>
+                    <span className="text-[12px] text-[#d4a762] font-bold font-sans">ইন্টেরিয়র ডিজাইন</span>
+                  </a>
+                  <a 
+                    href="/custom-furniture"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setIsMobileMenuOpen(false);
+                      navigateTo('custom-furniture');
+                    }} 
+                    className="text-left py-2.5 px-3 rounded-xl font-bold text-stone-100 hover:bg-white/[0.06] hover:text-[#fdbf5e] flex justify-between items-center transition-colors font-outfit text-xs tracking-wider cursor-pointer"
+                  >
+                    <span>CUSTOM WOODCRAFT</span>
+                    <span className="text-[12px] text-[#d4a762] font-bold font-sans">কাস্টম ফার্নিচার</span>
+                  </a>
+                  <a 
+                    href="/handover-projects"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setIsMobileMenuOpen(false);
+                      navigateTo('handover-projects');
+                    }} 
+                    className="text-left py-2.5 px-3 rounded-xl font-bold text-[#fdbf5e] bg-[#2a1b05]/80 hover:bg-[#3d2708] border border-[#d4a762]/40 flex justify-between items-center transition-colors font-outfit text-xs tracking-wider cursor-pointer"
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5 text-[#ffe699] shrink-0" />
+                      <span>HANDOVER PROJECTS</span>
+                      <span className="bg-[#d4a762] text-[#1a1200] text-[9px] px-1.5 py-0.5 rounded font-mono font-black">TAG</span>
+                    </span>
+                    <span className="text-[12px] text-[#fdbf5e] font-bold font-sans">হ্যান্ডওভার প্রজেক্ট</span>
+                  </a>
+                  <a 
+                    href="/about"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setIsMobileMenuOpen(false);
+                      navigateTo('about');
+                    }} 
+                    className="text-left py-2.5 px-3 rounded-xl font-bold text-stone-100 hover:bg-white/[0.06] hover:text-[#fdbf5e] flex justify-between items-center transition-colors font-outfit text-xs tracking-wider cursor-pointer"
+                  >
+                    <span>ABOUT US</span>
+                    <span className="text-[12px] text-[#d4a762] font-bold font-sans">পরিচিতি ও কারিগর</span>
+                  </a>
+                  <a 
+                    href="/contact"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setIsMobileMenuOpen(false);
+                      navigateTo('contact');
+                    }} 
+                    className="text-left py-2.5 px-3 rounded-xl font-bold text-stone-100 hover:bg-white/[0.06] hover:text-[#fdbf5e] flex justify-between items-center transition-colors font-outfit text-xs tracking-wider cursor-pointer"
+                  >
+                    <span>CONTACT</span>
+                    <span className="text-[12px] text-[#d4a762] font-bold font-sans">যোগাযোগ ও শোরুম</span>
+                  </a>
+
+                  <div className="pt-2 mt-1 border-t border-white/10">
+                    <button
+                      type="button"
+                      onClick={() => scrollToSection('products')}
+                      className="w-full bg-gradient-to-r from-[#d4a762] to-[#ecbe7b] hover:from-[#ecbe7b] hover:to-[#d4a762] text-[#1a1200] font-extrabold text-xs px-5 py-2.5 rounded-xl shadow-md transition-all cursor-pointer font-outfit uppercase tracking-wider"
+                    >
+                      EXPLORE COLLECTION
+                    </button>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
         </div>
       </header>
 
-      {/* Mobile Drawer Menu */}
+      {/* Mobile Drawer Menu (< md: Unchanged Mobile Experience) */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div 
@@ -2140,7 +2264,7 @@ export default function App() {
           
           {/* Header without unfortunate text or messy titles */}
           <div className="text-center max-w-lg mx-auto mb-10">
-            <h2 className="text-3.5xl md:text-5xl font-black tracking-tight text-[#2c1d07] font-serif uppercase">
+            <h2 className="text-[32px] md:text-5xl font-black tracking-tight text-[#2c1d07] font-serif uppercase">
               Furniture & Interior
             </h2>
             <div className="w-16 h-1 bg-[#d4a762] mx-auto rounded-full mt-3.5" />
@@ -2154,7 +2278,7 @@ export default function App() {
                 setSearchQuery('');
                 setShowAllProducts(false);
               }}
-              className={`px-10 py-4.5 rounded-full text-sm md:text-base font-extrabold tracking-wider uppercase transition-all duration-300 cursor-pointer border shadow-2xs ${
+              className={`px-10 py-4 rounded-full text-sm md:text-base font-extrabold tracking-wider uppercase transition-all duration-300 cursor-pointer border shadow-2xs ${
                 selectedCategory === 'furniture'
                   ? 'bg-gradient-to-r from-[#170f01] to-[#3a2503] text-white border-[#d4a762]/20 scale-105 shadow-md'
                   : 'bg-[#faf9f4] hover:bg-[#d4a762]/10 text-[#2c1d07] border-gray-100'
@@ -2168,7 +2292,7 @@ export default function App() {
                 setSearchQuery('');
                 setShowAllProducts(false);
               }}
-              className={`px-10 py-4.5 rounded-full text-sm md:text-base font-extrabold tracking-wider uppercase transition-all duration-300 cursor-pointer border shadow-2xs ${
+              className={`px-10 py-4 rounded-full text-sm md:text-base font-extrabold tracking-wider uppercase transition-all duration-300 cursor-pointer border shadow-2xs ${
                 selectedCategory === 'interior'
                   ? 'bg-gradient-to-r from-[#170f01] to-[#3a2503] text-white border-[#d4a762]/20 scale-105 shadow-md'
                   : 'bg-[#faf9f4] hover:bg-[#d4a762]/10 text-[#2c1d07] border-gray-100'
@@ -2228,7 +2352,7 @@ export default function App() {
                     referrerPolicy="no-referrer"
                   />
                   <div className="absolute inset-0 bg-[#1a1200]/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                    <span className="bg-white text-xs text-[#1a1200] font-extrabold px-4.5 py-2.5 rounded-full flex items-center gap-1.5 shadow-md transform scale-90 group-hover:scale-100 transition-transform duration-300">
+                    <span className="bg-white text-xs text-[#1a1200] font-extrabold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-md transform scale-90 group-hover:scale-100 transition-transform duration-300">
                       <Flame className="w-4 h-4 text-red-500" />
                       সম্পূর্ণ তথ্য দেখুন
                     </span>
@@ -2446,7 +2570,7 @@ export default function App() {
                   ফেসবুক কানেক্ট (Facebook Page)
                 </span>
                 
-                <h3 className="text-2xl sm:text-3xl md:text-3.5xl font-black text-white leading-tight tracking-tight mt-1">
+                <h3 className="text-2xl sm:text-3xl md:text-4xl font-black text-white leading-tight tracking-tight mt-1">
                   ফেসবুকে আমাদের সাথে যুক্ত হোন!
                 </h3>
                 
@@ -2484,7 +2608,7 @@ export default function App() {
                   সরাসরি যোগাযোগ (Direct Chat)
                 </span>
                 
-                <h3 className="text-2xl sm:text-3xl md:text-3.5xl font-black text-white leading-tight tracking-tight mt-1">
+                <h3 className="text-2xl sm:text-3xl md:text-4xl font-black text-white leading-tight tracking-tight mt-1">
                   হোয়াটসঅ্যাপে সরাসরি চ্যাট করুন!
                 </h3>
                 
@@ -2504,974 +2628,8 @@ export default function App() {
           </motion.a>
         </motion.div>
       </section>
+      {/* ADMIN CONTROL PANEL SECTION SERVED ON DEDICATED /admin ROUTE */}
 
-      {/* ADMIN CONTROL PANEL SECTION - MOVED TO DEDICATED ROUTE /admin */}
-      {false && (
-        <section id="admin" className="py-12 bg-[#faf9f6]/95 border-t border-[#d4a762]/35 relative overflow-hidden text-stone-850 font-sans shadow-inner">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-amber-100/25 via-stone-50/60 to-[#faf9f6]/95 pointer-events-none" />
-          <div className="absolute top-0 left-10 w-72 h-72 bg-[#d4a762]/5 rounded-full blur-3xl pointer-events-none" />
-          
-          <div className="max-w-7xl mx-auto px-4 relative z-10">
-            
-            {/* Elegant light-themed Admin panel header block with close trigger */}
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-stone-200 pb-5 mb-8 gap-4 text-left">
-              <div>
-                <span className="text-[10px] font-black uppercase text-[#a07436] bg-[#d4a762]/10 border border-[#d4a762]/20 tracking-wider px-2.5 py-1 rounded">
-                  Private Control Panel
-                </span>
-                <h4 className="text-xl font-black text-stone-900 mt-1.5 flex items-center gap-2">
-                  <Settings className="w-5 h-5 text-[#b88e4f]" />
-                  <span>সাইট নিয়ন্ত্রণ প্যানেল (Admin Panel Dashboard)</span>
-                </h4>
-              </div>
-              <button 
-                onClick={handleAdminLogout}
-                className="text-xs text-stone-600 hover:text-stone-950 transition-colors flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#d4a762]/10 hover:bg-stone-100 bg-white shadow-xs cursor-pointer animate-fade-in"
-                title="প্যানেলটি বন্ধ এবং লক করুন"
-              >
-                <X className="w-4 h-4 text-stone-600" />
-                <span>প্যানেলটি বন্ধ ও লক করুন (Close & Lock)</span>
-              </button>
-            </div>
-            
-            <AnimatePresence>
-              {adminNotification && (
-                <motion.div 
-                  initial={{ opacity: 0, y: -20, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  className={`max-w-md mx-auto mb-8 p-4 rounded-2xl flex items-center gap-3 border shadow-md z-30 justify-between ${
-                    adminNotification.type === 'error' 
-                      ? 'bg-red-50 text-red-900 border-red-200' 
-                      : 'bg-emerald-50 text-emerald-950 border-emerald-200'
-                  }`}
-                >
-                  <div className="flex items-center gap-2 text-sm font-semibold font-sans">
-                    {adminNotification.type === 'error' ? <AlertCircle className="w-5 h-5 text-red-600 shrink-0" /> : <CheckCircle className="w-5 h-5 text-emerald-600 shrink-0" />}
-                    <span>{adminNotification.message}</span>
-                  </div>
-                  <button onClick={() => setAdminNotification(null)} className="p-1 hover:bg-stone-200 rounded-full transition-colors cursor-pointer">
-                    <X className="w-4 h-4" />
-                  </button>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            {!isAdminUnlocked ? (
-              /* Admin Secured Login Flow - Hardened & Protected */
-              <motion.div 
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="max-w-md mx-auto bg-white rounded-3xl p-7 sm:p-8 border border-[#d4a762]/40 shadow-xl text-center text-stone-850 animate-fade-in relative overflow-hidden"
-              >
-                {/* Security header badge */}
-                <div className="inline-flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/25 px-3 py-1 rounded-full text-emerald-800 text-[10.5px] font-black uppercase tracking-wider mb-4">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>256-Bit SSL Encrypted Admin Gateway</span>
-                </div>
-
-                <div className="h-16 w-16 bg-[#d4a762]/15 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-[#d4a762]/30 text-[#a07436] shadow-sm">
-                  <Lock className="w-7 h-7 text-[#8c6223]" />
-                </div>
-
-                <h4 className="text-xl font-black text-[#1c1202] mb-1.5 font-serif uppercase tracking-tight">
-                  এডমিন সিকিউরড অ্যাক্সেস (Admin Sign In)
-                </h4>
-                <p className="text-xs text-stone-500 mb-5 leading-relaxed font-semibold">
-                  পণ্য, হ্যান্ডওভার প্রজেক্ট ও ওয়েবসাইট সেটিংস পরিচালনায় আপনার অ্যাডমিন ক্রেডেন্সিয়াল অথবা মাস্টার পাসকোড দিন।
-                </p>
-
-                {/* Brute Force Lockout Countdown Alert */}
-                {lockoutSeconds > 0 && (
-                  <div className="mb-5 p-3.5 bg-red-50 border border-red-200 rounded-2xl text-red-800 text-xs font-bold flex items-center gap-2.5 text-left animate-pulse">
-                    <Timer className="w-5 h-5 text-red-600 shrink-0" />
-                    <div>
-                      <p className="font-black text-red-900">অনেকবার ভুল চেষ্টা করা হয়েছে!</p>
-                      <p className="text-[11px] text-red-700 mt-0.5">
-                        নিরাপত্তার স্বার্থে এডমিন লগইন সাময়িক স্থগিত। পুনরায় চেষ্টার সময় বাকি: <strong className="font-mono text-red-900 underline">{lockoutSeconds} সেকেন্ড</strong>
-                      </p>
-                    </div>
-                  </div>
-                )}
-
-                {/* Failed attempts warning */}
-                {failedAttempts > 0 && lockoutSeconds === 0 && (
-                  <div className="mb-4 p-2.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-[11px] font-bold text-left flex items-center gap-2">
-                    <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
-                    <span>ভুল চেষ্টা লক্ষ্য করা হয়েছে! অবশিষ্ট সুযোগ: <strong>{5 - failedAttempts} বার</strong></span>
-                  </div>
-                )}
-
-                <form onSubmit={handleAdminLogin} className="space-y-4 text-left font-sans">
-                  <div>
-                    <label className="block text-[10px] font-bold text-[#966b2d] uppercase mb-1.5 tracking-wide">
-                      ইমেইল ঠিকানা (Email Address - ঐচ্ছিক যদি পাসকোড থাকে)
-                    </label>
-                    <input 
-                      type="email"
-                      placeholder="admin@abedfurniture.com বা আপনার রেজিস্টার্ড ইমেইল"
-                      value={adminEmail}
-                      onChange={(e) => setAdminEmail(e.target.value)}
-                      disabled={lockoutSeconds > 0}
-                      className="w-full bg-stone-50 border border-stone-200 text-stone-900 rounded-xl px-4 py-3 text-xs focus:outline-none focus:bg-white focus:ring-1 focus:ring-[#d4a762]/40 placeholder:text-stone-400 transition-all font-bold disabled:opacity-50"
-                    />
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <label className="block text-[10px] font-bold text-[#966b2d] uppercase tracking-wide">
-                        পাসওয়ার্ড অথবা মাস্টার পাসকোড (Password / Passcode)*
-                      </label>
-                      <span className="text-[10px] text-stone-400 font-mono">Firebase / Master Key</span>
-                    </div>
-
-                    <div className="relative">
-                      <input 
-                        type={showPassword ? 'text' : 'password'}
-                        placeholder="আপনার পাসওয়ার্ড বা মাস্টার পাসকোড দিন"
-                        value={adminPassword}
-                        onChange={(e) => setAdminPassword(e.target.value)}
-                        disabled={lockoutSeconds > 0}
-                        className="w-full bg-stone-50 border border-stone-200 text-stone-900 rounded-xl pl-4 pr-11 py-3 text-xs focus:outline-none focus:bg-white focus:ring-1 focus:ring-[#d4a762]/40 placeholder:text-stone-400 transition-all font-bold disabled:opacity-50"
-                        required
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        disabled={lockoutSeconds > 0}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 p-1 cursor-pointer transition-colors"
-                        title={showPassword ? 'পাসওয়ার্ড লুকান' : 'পাসওয়ার্ড দেখুন'}
-                      >
-                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </button>
-                    </div>
-                  </div>
-                  
-                  <button
-                    type="submit"
-                    disabled={lockoutSeconds > 0}
-                    className="w-full bg-gradient-to-r from-[#cf9d53] to-[#bfa042] hover:brightness-105 active:scale-[0.99] text-stone-950 font-black text-xs uppercase py-3.5 rounded-xl shadow-md transition-all cursor-pointer flex items-center justify-center gap-2 mt-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    <Unlock className="w-4 h-4 text-stone-950" />
-                    <span>এডমিন প্যানেল আনলক করুন</span>
-                  </button>
-
-                  <div className="pt-2 text-center">
-                    <p className="text-[10px] text-stone-400 font-medium flex items-center justify-center gap-1.5">
-                      <Lock className="w-3 h-3 text-stone-400" />
-                      <span>১৫ মিনিট নিষ্ক্রিয় থাকলে সেশন স্বয়ংক্রিয়ভাবে লক হয়ে যাবে</span>
-                    </p>
-                  </div>
-                </form>
-              </motion.div>
-            ) : (
-            /* Unlocked Admin Dashboard - White Bright Dashboard */
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="bg-white rounded-3xl border border-[#d4a762]/25 shadow-lg overflow-hidden text-left"
-            >
-              {/* Operations bar */}
-              <div className="bg-[#fcfaf5] border-b border-stone-200 px-4 md:px-8 py-5 flex flex-col sm:flex-row justify-between items-center gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="h-2.5 w-2.5 bg-emerald-500 rounded-full animate-pulse shrink-0" />
-                  <div>
-                    <h5 className="text-base font-extrabold text-stone-900 flex items-center gap-1.5 font-sans">
-                      <Sparkles className="w-4 h-4 text-[#cf9d53] animate-spin" />
-                      লাইভ অনলাইন এডমিন (Administrator Mode)
-                    </h5>
-                    <p className="text-[10px] text-stone-500 mt-0.5 font-sans">রিয়েল-টাইম লাইভ সিঙ্ক সচল আছে এবং সমস্ত পরিবর্তন সঙ্গে সঙ্গে কার্যকর হচ্ছে</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3 shrink-0 flex-wrap justify-center font-sans">
-                  <button
-                    type="button"
-                    onClick={resetAllToDefaults}
-                    className="flex items-center gap-1.5 bg-white hover:bg-red-50 text-stone-600 hover:text-red-700 px-3.5 py-2 rounded-xl text-xs font-semibold border border-stone-200 hover:border-red-200 transition-all cursor-pointer shadow-3xs font-bold"
-                    title="কোম্পানি ডেটা রিসেট করুন"
-                  >
-                    <RefreshCw className="w-3.5 h-3.5" />
-                    <span>ডিফল্ট রিস্টোর</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleAdminLogout}
-                    className="flex items-center gap-1.5 bg-red-50 hover:bg-red-100 text-red-800 px-4 py-2 rounded-xl text-xs font-black border border-red-200 shadow-xs hover:shadow transition-all cursor-pointer"
-                  >
-                    <Lock className="w-3.5 h-3.5 text-red-600" />
-                    <span>লক ও সাইনআউট (Lock & Sign Out)</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Tabbed Navigation Layout */}
-              <div className="flex border-b border-stone-200 bg-stone-50 p-2 overflow-x-auto gap-2 font-sans">
-                <button
-                  type="button"
-                  onClick={() => { setActiveAdminTab('products'); }}
-                  className={`flex items-center gap-2 px-5 py-3 rounded-2xl text-xs font-black tracking-wide uppercase transition-all whitespace-nowrap cursor-pointer ${
-                    activeAdminTab === 'products'
-                      ? 'bg-white text-[#996d2d] border border-[#d4a762]/45 shadow-xs'
-                      : 'text-stone-500 hover:text-[#2c1d07] hover:bg-stone-100'
-                  }`}
-                >
-                  <Sparkles className="w-4 h-4 text-amber-500" />
-                  <span>পণ্য ও ইন্টেরিয়র কাজ (Manage Catalog)</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => { setActiveAdminTab('projects'); }}
-                  className={`flex items-center gap-2 px-5 py-3 rounded-2xl text-xs font-black tracking-wide uppercase transition-all whitespace-nowrap cursor-pointer ${
-                    activeAdminTab === 'projects'
-                      ? 'bg-white text-[#996d2d] border border-[#d4a762]/45 shadow-xs'
-                      : 'text-stone-500 hover:text-[#2c1d07] hover:bg-stone-100'
-                  }`}
-                >
-                  <FolderCheck className="w-4 h-4 text-[#a07436]" />
-                  <span>Handover Projects</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => { setActiveAdminTab('stats'); }}
-                  className={`flex items-center gap-2 px-5 py-3 rounded-2xl text-xs font-black tracking-wide uppercase transition-all whitespace-nowrap cursor-pointer ${
-                    activeAdminTab === 'stats'
-                      ? 'bg-white text-[#996d2d] border border-[#d4a762]/45 shadow-xs'
-                      : 'text-stone-500 hover:text-[#2c1d07] hover:bg-stone-100'
-                  }`}
-                >
-                  <BarChart className="w-4 h-4 text-emerald-500" />
-                  <span>পাই চার্ট ও প্রজেক্ট কাউন্টার (Adjust Pie Chart Stats)</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => { setActiveAdminTab('site_info'); }}
-                  className={`flex items-center gap-2 px-5 py-3 rounded-2xl text-xs font-black tracking-wide uppercase transition-all whitespace-nowrap cursor-pointer ${
-                    activeAdminTab === 'site_info'
-                      ? 'bg-white text-[#996d2d] border border-[#d4a762]/45 shadow-xs'
-                      : 'text-stone-500 hover:text-[#2c1d07] hover:bg-stone-100'
-                  }`}
-                >
-                  <Settings className="w-4 h-4 text-sky-500" />
-                  <span>সাইট কন্টেন্ট ও ব্র্যান্ডিং (Site Info)</span>
-                </button>
-              </div>
-
-              <div className="p-4 md:p-8">
-                {activeAdminTab === 'products' && (
-                  <AdminProductManager
-                    products={products}
-                    onProductCreated={handleProductCreate}
-                    onProductUpdated={handleProductUpdate}
-                    onProductDeleted={handleProductDelete}
-                    showNotification={showNotification}
-                    onViewProduct={(product) => setSelectedProduct(product)}
-                  />
-                )}
-
-                {activeAdminTab === 'projects' && (
-                  <AdminProjectManager
-                    projects={completedProjects}
-                    setProjects={setCompletedProjects}
-                    showNotification={showNotification}
-                    siteSettings={siteSettings}
-                    setSiteSettings={setSiteSettings}
-                    onSaveSiteSettings={handleSaveSiteSettings}
-                  />
-                )}
-
-                {activeAdminTab === 'stats' && (
-                  <div className="max-w-2xl mx-auto space-y-8 bg-stone-900/40 p-5 md:p-8 rounded-3xl border border-stone-800 animate-fade-in">
-                    <div className="flex items-center gap-2.5 mb-2 text-left">
-                      <div className="h-8 w-8 bg-emerald-500/10 text-emerald-400 rounded-lg border border-emerald-500/20 flex items-center justify-center">
-                        <BarChart className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <h6 className="text-base font-black text-white">অগ্রগতি ও প্রজেক্ট কাউন্টার (Pie Chart Slider & Stepper)</h6>
-                        <p className="text-[10px] text-stone-400">এই সেকশনে আপনার সফল ডেলিভারি করা এবং কারখানা বা চলমান ডিজাইনের প্রজেক্ট সংখ্যা টাইপ করে বা বাটনে ক্লিক করে বাড়াতে বা কমাতে পারেন।</p>
-                      </div>
-                    </div>
-
-                    <div className="space-y-6 pt-2 text-left">
-                      
-                      {/* Success stats */}
-                      <div className="bg-stone-950 p-5 rounded-2xl border border-stone-850">
-                        <div className="flex justify-between items-center mb-2.5">
-                          <div>
-                            <span className="text-xs font-bold text-emerald-400 uppercase tracking-widest font-mono">Completed Projects</span>
-                            <h5 className="text-sm font-black text-white mt-0.5">সফল ডেলিভারি করা প্রজেক্ট সংখ্যা (Success Target)*</h5>
-                          </div>
-                          <span className="text-xl font-black text-[#d4a762] font-mono">{successTarget}</span>
-                        </div>
-
-                        {/* Interactive Incrementor/Decrementor & Direct Type Input */}
-                        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 py-3 px-4 bg-stone-900/60 border border-stone-800 rounded-xl mb-4">
-                          <div className="flex items-center gap-2">
-                            <span className="text-[11px] text-stone-300 font-bold">সংখ্যাটি সরাসরি টাইপ করুন:</span>
-                            <input 
-                              type="number"
-                              value={successTarget}
-                              onChange={(e) => setSuccessTarget(Math.max(1, parseInt(e.target.value, 10) || 0))}
-                              className="w-24 bg-stone-950 border border-stone-800 rounded-lg px-2.5 py-1 text-xs text-white font-mono focus:outline-none focus:border-[#d4a762] font-bold"
-                            />
-                          </div>
-                          
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            <button
-                              type="button"
-                              onClick={() => setSuccessTarget(prev => Math.max(1, prev - 1))}
-                              className="bg-stone-800 hover:bg-stone-700 text-stone-300 px-2.5 h-8 rounded-lg text-xs font-black flex items-center justify-center border border-stone-700 select-none cursor-pointer active:scale-95 transition-all"
-                              title="১ কমান"
-                            >
-                              -১
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setSuccessTarget(prev => Math.max(1, prev - 10))}
-                              className="bg-stone-800 hover:bg-stone-700 text-stone-300 px-2.5 h-8 rounded-lg text-xs font-black flex items-center justify-center border border-stone-700 select-none cursor-pointer active:scale-95 transition-all"
-                              title="১০ কমান"
-                            >
-                              -১০
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setSuccessTarget(prev => prev + 10)}
-                              className="bg-[#d4a762]/20 hover:bg-[#d4a762]/30 text-[#fdbf5e] px-2.5 h-8 rounded-lg text-xs font-black flex items-center justify-center border border-[#d4a762]/45 select-none cursor-pointer active:scale-95 transition-all"
-                              title="১০ বাড়ান"
-                            >
-                              +১০
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setSuccessTarget(prev => prev + 1)}
-                              className="bg-[#d4a762]/20 hover:bg-[#d4a762]/30 text-[#fdbf5e] px-2.5 h-8 rounded-lg text-xs font-black flex items-center justify-center border border-[#d4a762]/45 select-none cursor-pointer active:scale-95 transition-all"
-                              title="১ বাড়ান"
-                            >
-                              +১
-                            </button>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-4">
-                          <input 
-                            type="range"
-                            min="10"
-                            max="2000"
-                            step="5"
-                            value={successTarget}
-                            onChange={(e) => setSuccessTarget(parseInt(e.target.value, 10))}
-                            className="w-full h-2 bg-stone-800 rounded-lg appearance-none cursor-pointer accent-[#d4a762]"
-                          />
-                        </div>
-                        <div className="flex justify-between text-[9px] text-stone-500 font-mono mt-1 px-1">
-                          <span>10</span>
-                          <span>800 (Default)</span>
-                          <span>2,000</span>
-                        </div>
-                      </div>
-
-                      {/* Pending active counter slider */}
-                      <div className="bg-stone-950 p-5 rounded-2xl border border-stone-850">
-                        <div className="flex justify-between items-center mb-2.5">
-                          <div>
-                            <span className="text-xs font-bold text-amber-500 uppercase tracking-widest font-mono">Pending / Active Work</span>
-                            <h5 className="text-sm font-black text-white mt-0.5">বর্তমানে কারখানায় চলমান প্রজেক্ট (Pending Count)*</h5>
-                          </div>
-                          <span className="text-xl font-black text-amber-500 font-mono">{pendingTarget}</span>
-                        </div>
-
-                        {/* Interactive Incrementor/Decrementor & Direct Type Input */}
-                        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 py-3 px-4 bg-stone-900/60 border border-stone-800 rounded-xl mb-4">
-                          <div className="flex items-center gap-2">
-                            <span className="text-[11px] text-stone-300 font-bold">সংখ্যাটি সরাসরি টাইপ করুন:</span>
-                            <input 
-                              type="number"
-                              value={pendingTarget}
-                              onChange={(e) => setPendingTarget(Math.max(0, parseInt(e.target.value, 10) || 0))}
-                              className="w-24 bg-stone-950 border border-stone-800 rounded-lg px-2.5 py-1 text-xs text-white font-mono focus:outline-none focus:border-amber-500 font-bold"
-                            />
-                          </div>
-                          
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            <button
-                              type="button"
-                              onClick={() => setPendingTarget(prev => Math.max(0, prev - 1))}
-                              className="bg-stone-800 hover:bg-stone-700 text-stone-300 px-3 h-8 rounded-lg text-xs font-black flex items-center justify-center border border-stone-700 select-none cursor-pointer active:scale-95 transition-all"
-                              title="১ কমান"
-                            >
-                              -১
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setPendingTarget(prev => Math.max(0, prev - 5))}
-                              className="bg-stone-800 hover:bg-stone-700 text-stone-300 px-3 h-8 rounded-lg text-xs font-black flex items-center justify-center border border-stone-700 select-none cursor-pointer active:scale-95 transition-all"
-                              title="৫ কমান"
-                            >
-                              -৫
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setPendingTarget(prev => prev + 5)}
-                              className="bg-amber-500/20 hover:bg-amber-500/30 text-amber-400 px-3 h-8 rounded-lg text-xs font-black flex items-center justify-center border border-amber-500/45 select-none cursor-pointer active:scale-95 transition-all"
-                              title="৫ বাড়ান"
-                            >
-                              +৫
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setPendingTarget(prev => prev + 1)}
-                              className="bg-amber-500/20 hover:bg-amber-500/30 text-amber-400 px-3 h-8 rounded-lg text-xs font-black flex items-center justify-center border border-amber-500/45 select-none cursor-pointer active:scale-95 transition-all"
-                              title="১ বাড়ান"
-                            >
-                              +১
-                            </button>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-4">
-                          <input 
-                            type="range"
-                            min="0"
-                            max="50"
-                            step="1"
-                            value={pendingTarget}
-                            onChange={(e) => setPendingTarget(parseInt(e.target.value, 10))}
-                            className="w-full h-2 bg-stone-800 rounded-lg appearance-none cursor-pointer accent-amber-550"
-                          />
-                        </div>
-                        <div className="flex justify-between text-[9px] text-stone-500 font-mono mt-1 px-1">
-                          <span>0</span>
-                          <span>7 (Default)</span>
-                          <span>50</span>
-                        </div>
-                      </div>
-
-                    </div>
-
-                    <div className="p-3 bg-stone-950 rounded-xl border border-emerald-500/10 text-emerald-300 text-[10.5px] font-semibold text-center flex items-center justify-center gap-1.5 font-sans leading-relaxed">
-                      <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
-                      <span>পরিবর্তনগুলো লাইভ পাই চার্ট সেকশনে সরাসরি রিয়েল-টাইমে আপডেট হয়েছে!</span>
-                    </div>
-
-                  </div>
-                )}
-
-                {activeAdminTab === 'site_info' && (
-                  <div className="space-y-6 text-left">
-                    <div className="bg-stone-900/50 p-5 rounded-2xl border border-stone-800">
-                      <div className="flex items-center gap-2.5 mb-6">
-                        <div className="h-8 w-8 bg-sky-500/10 text-sky-400 rounded-lg border border-sky-500/20 flex items-center justify-center">
-                          <Settings className="w-4 h-4" />
-                        </div>
-                        <div>
-                          <h6 className="text-[15px] font-black text-white">ল্যান্ডিং পেজ হেডলাইন ও কন্টেন্ট নিয়ন্ত্রণ (Site Content Panel)</h6>
-                          <p className="text-[10px] text-stone-400">এই ফর্মগুলো পরিবর্তন করে ওয়েবসাইটের হিরো ব্যানার টাইটেল, ঠিকানা, সময়, ও বায়োগ্রাফি টেক্সট কাস্টমাইজ করতে পারেন</p>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4.5 mb-5">
-                        <div>
-                          <label className="block text-xs font-bold text-stone-400 mb-1.5 uppercase">আবেদ ফার্ণিচার বাম অংশ (Brand Left)</label>
-                          <input 
-                            type="text"
-                            value={siteSettings.brandNameLeft}
-                            onChange={(e) => setSiteSettings(prev => ({ ...prev, brandNameLeft: e.target.value }))}
-                            className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#d4a762]"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-bold text-stone-400 mb-1.5 uppercase">শোরুম ফার্নিচার ডান অংশ (Brand Right)</label>
-                          <input 
-                            type="text"
-                            value={siteSettings.brandNameRight}
-                            onChange={(e) => setSiteSettings(prev => ({ ...prev, brandNameRight: e.target.value }))}
-                            className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#d4a762]"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-bold text-stone-400 mb-1.5 uppercase">স্লোগান / মনকাড়া ট্যাগলাইন (Brand Tagline)</label>
-                          <input 
-                            type="text"
-                            value={siteSettings.tagline}
-                            onChange={(e) => setSiteSettings(prev => ({ ...prev, tagline: e.target.value }))}
-                            className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#d4a762]"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4.5 mb-5">
-                        <div className="md:col-span-2">
-                          <label className="block text-xs font-bold text-stone-400 mb-1.5 uppercase">হিরো ব্যানার উপরে পিল অফার ট্যাক্সট (Hero Badge Banner)</label>
-                          <input 
-                            type="text"
-                            value={siteSettings.heroBadge}
-                            onChange={(e) => setSiteSettings(prev => ({ ...prev, heroBadge: e.target.value }))}
-                            className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#d4a762]"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-bold text-[#d4a762] mb-1.5 uppercase">হোয়াটসঅ্যাপ যোগাযোগের কাস্টম নম্বর (Phone 1)</label>
-                          <input 
-                            type="text"
-                            value={siteSettings.phone1}
-                            onChange={(e) => setSiteSettings(prev => ({ ...prev, phone1: e.target.value }))}
-                            className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#d4a762]"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4.5 mb-5">
-                        <div>
-                          <label className="block text-xs font-bold text-stone-400 mb-1.5 uppercase">লার্জ টাইটেল প্রথম লাইন বাংলায় (Hero Header Line 1)</label>
-                          <input 
-                            type="text"
-                            value={siteSettings.heroTitleBn1}
-                            onChange={(e) => setSiteSettings(prev => ({ ...prev, heroTitleBn1: e.target.value }))}
-                            className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#d4a762]"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-bold text-stone-400 mb-1.5 uppercase">লার্জ টাইটেল দ্বিতীয় লাইন বাংলায় (Hero Header Line 2)</label>
-                          <input 
-                            type="text"
-                            value={siteSettings.heroTitleBn2}
-                            onChange={(e) => setSiteSettings(prev => ({ ...prev, heroTitleBn2: e.target.value }))}
-                            className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#d4a762]"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="mb-5">
-                        <label className="block text-xs font-bold text-stone-400 mb-1.5 uppercase">হিরো বিস্তারিত ডেসক্রিপশন বাংলায় (Hero description)</label>
-                        <textarea 
-                          rows={3}
-                          value={siteSettings.heroDescBn}
-                          onChange={(e) => setSiteSettings(prev => ({ ...prev, heroDescBn: e.target.value }))}
-                          className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3.5 text-xs text-white focus:outline-none focus:border-[#d4a762] font-sans"
-                        />
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4.5 mb-5">
-                        <div>
-                          <label className="block text-xs font-bold text-stone-400 mb-1.5 uppercase">শোরুম ঠিকানা (Showroom Address - Footer & Info Page)</label>
-                          <input 
-                            type="text"
-                            value={siteSettings.showroomAddress}
-                            onChange={(e) => setSiteSettings(prev => ({ ...prev, showroomAddress: e.target.value }))}
-                            className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#d4a762]"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-bold text-stone-400 mb-1.5 uppercase">শোরুম টাইম টেবিল (Opening & Closing Hours)</label>
-                          <input 
-                            type="text"
-                            value={siteSettings.showroomHours}
-                            onChange={(e) => setSiteSettings(prev => ({ ...prev, showroomHours: e.target.value }))}
-                            className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#d4a762]"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4.5 mb-5">
-                        <div>
-                          <label className="block text-xs font-bold text-stone-400 mb-1.5 uppercase">বিকল্প সংযোগ নম্বর ২ (Footer Phone 2)</label>
-                          <input 
-                            type="text"
-                            value={siteSettings.phone2}
-                            onChange={(e) => setSiteSettings(prev => ({ ...prev, phone2: e.target.value }))}
-                            className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#d4a762]"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-bold text-stone-400 mb-1.5 uppercase">অফিসিয়াল ইমেইল (Showroom Email)</label>
-                          <input 
-                            type="email"
-                            value={siteSettings.showroomEmail || ''}
-                            onChange={(e) => setSiteSettings(prev => ({ ...prev, showroomEmail: e.target.value }))}
-                            className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#d4a762]"
-                            placeholder="litona644@gmail.com"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="h-px bg-stone-800 my-8" />
-
-                      <span className="text-xs font-black text-amber-500 uppercase tracking-widest font-mono block mb-5">
-                        প্রধান কারিগর ও নকশাবিদ লিটন আলী সাহেবের বায়ো (Chief Designer's Bio Controls)
-                      </span>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4.5 mb-5">
-                        <div>
-                          <label className="block text-xs font-bold text-stone-400 mb-1.5 uppercase">নকশাবিদের নাম (Designer Name)</label>
-                          <input 
-                            type="text"
-                            value={siteSettings.designerName}
-                            onChange={(e) => setSiteSettings(prev => ({ ...prev, designerName: e.target.value }))}
-                            className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#d4a762]"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-bold text-stone-400 mb-1.5 uppercase">নকশাবিদের উপাধি (Designer Title)</label>
-                          <input 
-                            type="text"
-                            value={siteSettings.designerTitle}
-                            onChange={(e) => setSiteSettings(prev => ({ ...prev, designerTitle: e.target.value }))}
-                            className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#d4a762]"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4.5 mb-5">
-                        <div>
-                          <label className="block text-xs font-bold text-stone-400 mb-1.5 uppercase font-sans">অভিজ্ঞতা সংক্ষেপ ১ (Designer Bio Part 1)</label>
-                          <textarea 
-                            rows={3}
-                            value={siteSettings.designerDesc1}
-                            onChange={(e) => setSiteSettings(prev => ({ ...prev, designerDesc1: e.target.value }))}
-                            className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3.5 text-xs text-white focus:outline-none focus:border-[#d4a762]"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-bold text-stone-400 mb-1.5 uppercase font-sans">অভিজ্ঞতা সংক্ষেপ ২ (Designer Bio Part 2)</label>
-                          <textarea 
-                            rows={3}
-                            value={siteSettings.designerDesc2}
-                            onChange={(e) => setSiteSettings(prev => ({ ...prev, designerDesc2: e.target.value }))}
-                            className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3.5 text-xs text-white focus:outline-none focus:border-[#d4a762]"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4.5 mb-6">
-                        <div>
-                          <label className="block text-xs font-bold text-stone-400 mb-1.5 uppercase">অভিজ্ঞতার টেক্সট বাংলা (Years of Excellence Text)</label>
-                          <input 
-                            type="text"
-                            value={siteSettings.designerExpText}
-                            onChange={(e) => setSiteSettings(prev => ({ ...prev, designerExpText: e.target.value }))}
-                            className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#d4a762]"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-bold text-stone-400 mb-1.5 uppercase">দুবাই আরব টেক অভিজ্ঞতা টেক্সট (Dubai Work Label)</label>
-                          <input 
-                            type="text"
-                            value={siteSettings.designerDubaiText}
-                            onChange={(e) => setSiteSettings(prev => ({ ...prev, designerDubaiText: e.target.value }))}
-                            className="w-full bg-[#181105] border border-stone-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#d4a762]"
-                          />
-                        </div>
-                      </div>
-
-                      {/* ----------------- HANDOVER PROJECTS UPPER TEXT & HEADINGS CONTROL ----------------- */}
-                      <div className="mt-8 pt-6 border-t border-stone-800">
-                        <div className="flex items-center gap-2.5 mb-5">
-                          <div className="h-8 w-8 bg-[#d4a762]/15 text-[#d4a762] rounded-lg border border-[#d4a762]/30 flex items-center justify-center">
-                            <FolderCheck className="w-4 h-4" />
-                          </div>
-                          <div>
-                            <h6 className="text-[15px] font-black text-white">
-                              হ্যান্ডওভার প্রজেক্ট সেকশন ও পেজের টেক্সট নিয়ন্ত্রণ (Handover Upper Texts & Headings)
-                            </h6>
-                            <p className="text-[10px] text-stone-400">
-                              হোমপেজের হ্যান্ডওভার বাটন পিসের উপরের ব্যাজ, শিরোনাম, সাবটাইটেল এবং হ্যান্ডওভার অ্যালবাম পেজের বিস্তারিত টেক্সট এডিট করুন।
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4.5 mb-5">
-                          <div>
-                            <label className="block text-xs font-bold text-stone-400 mb-1.5 uppercase">
-                              হোমপেজ হ্যান্ডওভার ব্যাজ (Handover Upper Badge)
-                            </label>
-                            <input 
-                              type="text"
-                              value={siteSettings.handoverBadge || ''}
-                              onChange={(e) => setSiteSettings(prev => ({ ...prev, handoverBadge: e.target.value }))}
-                              placeholder="বাস্তবায়িত কাজের সংগ্রহশালা (Delivered Works)"
-                              className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#d4a762]"
-                            />
-                          </div>
-
-                          <div>
-                            <label className="block text-xs font-bold text-stone-400 mb-1.5 uppercase">
-                              বাটন পিসের ভেতরের লেখা (Button Label)
-                            </label>
-                            <input 
-                              type="text"
-                              value={siteSettings.handoverButtonLabel || ''}
-                              onChange={(e) => setSiteSettings(prev => ({ ...prev, handoverButtonLabel: e.target.value }))}
-                              placeholder="Our Handover Projects"
-                              className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 text-xs text-[#fdbf5e] font-bold focus:outline-none focus:border-[#d4a762]"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4.5 mb-5">
-                          <div>
-                            <label className="block text-xs font-bold text-stone-400 mb-1.5 uppercase">
-                              হোমপেজ সেকশন মূল শিরোনাম (Handover Title)
-                            </label>
-                            <input 
-                              type="text"
-                              value={siteSettings.handoverTitle || ''}
-                              onChange={(e) => setSiteSettings(prev => ({ ...prev, handoverTitle: e.target.value }))}
-                              placeholder="আমাদের ক্লায়েন্টদের সফলভাবে সম্পন্ন ও হস্তান্তরিত প্রজেক্ট"
-                              className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#d4a762]"
-                            />
-                          </div>
-
-                          <div>
-                            <label className="block text-xs font-bold text-stone-400 mb-1.5 uppercase">
-                              হোমপেজ সেকশন সাবটাইটেল (Handover Subtitle)
-                            </label>
-                            <input 
-                              type="text"
-                              value={siteSettings.handoverSubtitle || ''}
-                              onChange={(e) => setSiteSettings(prev => ({ ...prev, handoverSubtitle: e.target.value }))}
-                              placeholder="হস্তান্তরিত আসবাব ও ইন্টেরিয়র ডিজাইনের বাস্তব ছবি ও ভিডিও অ্যালবাম দেখতে নিচের বাটনে ক্লিক করুন।"
-                              className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#d4a762]"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4.5 mb-6">
-                          <div>
-                            <label className="block text-xs font-bold text-stone-400 mb-1.5 uppercase">
-                              হ্যান্ডওভার পেজের টপ ব্যাজ (Page Upper Badge)
-                            </label>
-                            <input 
-                              type="text"
-                              value={siteSettings.handoverPageBadge || ''}
-                              onChange={(e) => setSiteSettings(prev => ({ ...prev, handoverPageBadge: e.target.value }))}
-                              placeholder="Delivered Work & Customer Handovers"
-                              className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#d4a762]"
-                            />
-                          </div>
-
-                          <div>
-                            <label className="block text-xs font-bold text-stone-400 mb-1.5 uppercase">
-                              হ্যান্ডওভার পেজের শিরোনাম (Page Title)
-                            </label>
-                            <input 
-                              type="text"
-                              value={siteSettings.handoverPageTitle || ''}
-                              onChange={(e) => setSiteSettings(prev => ({ ...prev, handoverPageTitle: e.target.value }))}
-                              placeholder="Our Handover Projects"
-                              className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#d4a762]"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="mb-6">
-                          <label className="block text-xs font-bold text-stone-400 mb-1.5 uppercase">
-                            হ্যান্ডওভার পেজের ভূমিকা / বিবরণ (Page Description Paragraph)
-                          </label>
-                          <textarea 
-                            rows={3}
-                            value={siteSettings.handoverPageDesc || ''}
-                            onChange={(e) => setSiteSettings(prev => ({ ...prev, handoverPageDesc: e.target.value }))}
-                            placeholder="আমাদের সম্মানিত গ্রাহকদের সফলভাবে বুঝিয়ে দেওয়া প্রিমিয়াম আসবাবপত্র ও এক্সক্লুসিভ হোম ইন্টেরিয়র ডিজাইনের বাস্তব ছবি ও ভিডিও অ্যালবাম।"
-                            className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#d4a762]"
-                          />
-                        </div>
-                      </div>
-
-                      {/* ----------------- SEO & SEARCH ENGINE OPTIMIZATION ----------------- */}
-                      <div className="mt-8 pt-6 border-t border-stone-800 bg-[#161006]/60 p-5 sm:p-6 rounded-2xl border border-[#d4a762]/20">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-                          <div className="flex items-center gap-2.5">
-                            <div className="h-8 w-8 bg-[#d4a762]/20 text-[#d4a762] rounded-lg border border-[#d4a762]/30 flex items-center justify-center">
-                              <Globe className="w-4 h-4" />
-                            </div>
-                            <div>
-                              <h6 className="text-[15px] font-black text-white flex items-center gap-2">
-                                সার্চ ইঞ্জিন অপ্টিমাইজেশন (SEO & Social OpenGraph Settings)
-                                <span className="bg-emerald-500/15 text-emerald-400 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-500/30">Active</span>
-                              </h6>
-                              <p className="text-[10px] text-stone-400">
-                                গুগল সার্চ রেজাল্ট, ফেসবুক, হোয়াটসঅ্যাপ এবং অন্যান্য সোশ্যালে সাইট লিংক শেয়ারিং মেটাডাটা ও কি-ওয়ার্ডস কনফিগার করুন।
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* SEO Features Live Indicators */}
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-5">
-                          <a 
-                            href="/sitemap.xml" 
-                            target="_blank" 
-                            rel="noopener noreferrer"
-                            className="p-2.5 bg-stone-900/90 hover:bg-stone-850 rounded-xl border border-stone-800 text-[11px] text-stone-300 flex items-center justify-between group transition-colors"
-                          >
-                            <span className="flex items-center gap-1.5 font-mono text-[10px] text-amber-300">
-                              <FileCheck className="w-3.5 h-3.5 text-amber-400" />
-                              sitemap.xml
-                            </span>
-                            <ExternalLink className="w-3 h-3 text-stone-500 group-hover:text-white transition-colors" />
-                          </a>
-
-                          <a 
-                            href="/robots.txt" 
-                            target="_blank" 
-                            rel="noopener noreferrer"
-                            className="p-2.5 bg-stone-900/90 hover:bg-stone-850 rounded-xl border border-stone-800 text-[11px] text-stone-300 flex items-center justify-between group transition-colors"
-                          >
-                            <span className="flex items-center gap-1.5 font-mono text-[10px] text-sky-300">
-                              <Sparkles className="w-3.5 h-3.5 text-sky-400" />
-                              robots.txt
-                            </span>
-                            <ExternalLink className="w-3 h-3 text-stone-500 group-hover:text-white transition-colors" />
-                          </a>
-
-                          <div className="p-2.5 bg-stone-900/90 rounded-xl border border-stone-800 text-[11px] text-stone-300 flex items-center gap-1.5">
-                            <Share2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                            <span className="text-[10px]">OpenGraph & Cards</span>
-                          </div>
-
-                          <div className="p-2.5 bg-stone-900/90 rounded-xl border border-stone-800 text-[11px] text-stone-300 flex items-center gap-1.5">
-                            <ShieldCheck className="w-3.5 h-3.5 text-purple-400 shrink-0" />
-                            <span className="text-[10px]">Schema.org JSON-LD</span>
-                          </div>
-                        </div>
-
-                        <div className="space-y-4">
-                          <div>
-                            <label className="block text-xs font-bold text-stone-400 mb-1.5 uppercase">
-                              এসইও পেইজ টাইটেল (SEO Title - Recommended: 40-60 Characters)
-                            </label>
-                            <input 
-                              type="text"
-                              value={siteSettings.seoTitle || ''}
-                              onChange={(e) => setSiteSettings(prev => ({ ...prev, seoTitle: e.target.value }))}
-                              placeholder="আবেদ ফার্ণিচার ও ইন্টেরিয়র | Abed Furniture & Interior Design Dhaka"
-                              className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#d4a762]"
-                            />
-                          </div>
-
-                          <div>
-                            <label className="block text-xs font-bold text-stone-400 mb-1.5 uppercase">
-                              মেটা ডেসক্রিপশন (Meta Description - Google Snippet)
-                            </label>
-                            <textarea 
-                              rows={2}
-                              value={siteSettings.metaDescription || ''}
-                              onChange={(e) => setSiteSettings(prev => ({ ...prev, metaDescription: e.target.value }))}
-                              placeholder="প্রিমিয়াম মেহগনি ও সেগুন কাঠের ফার্ণিচার এবং আধুনিক হোম ইন্টেরিয়র ডিজাইন সার্ভিস। গেন্ডারিয়া, ঢাকা।"
-                              className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#d4a762]"
-                            />
-                          </div>
-
-                          <div>
-                            <label className="block text-xs font-bold text-stone-400 mb-1.5 uppercase">
-                              এসইও কি-ওয়ার্ডস (SEO Focus Keywords - Comma Separated)
-                            </label>
-                            <textarea 
-                              rows={2}
-                              value={siteSettings.seoKeywords || ''}
-                              onChange={(e) => setSiteSettings(prev => ({ ...prev, seoKeywords: e.target.value }))}
-                              placeholder="আবেদ ফার্ণিচার, আবেদ ইন্টেরিয়র, Abed Furniture, Abed Interior, Furniture Shop Dhaka, Interior Design Bangladesh, সেগুন কাঠের ফার্ণিচার, মেহগনি ফার্নিচার, Gandaria Dhaka Furniture, Modern Interior Design, Wood Craftsman Liton Ali"
-                              className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#d4a762]"
-                            />
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* ----------------- ADMIN SECURITY & MASTER PASSCODE ----------------- */}
-                      <div className="mt-8 pt-6 border-t border-stone-800 bg-stone-950/70 p-5 rounded-2xl border border-stone-850">
-                        <div className="flex items-center gap-2.5 mb-4">
-                          <div className="h-8 w-8 bg-emerald-500/10 text-emerald-400 rounded-lg border border-emerald-500/20 flex items-center justify-center">
-                            <ShieldCheck className="w-4 h-4" />
-                          </div>
-                          <div>
-                            <h6 className="text-[15px] font-black text-white">
-                              এডমিন প্যানেল নিরাপত্তা ও মাস্টার পাসকোড (Admin Panel Security & Master Key)
-                            </h6>
-                            <p className="text-[10px] text-stone-400">
-                              এডমিন প্যানেলে সরাসরি প্রবেশের জন্য সুরক্ষিত মাস্টার পাসকোড পরিবর্তন ও কনফিগার করুন।
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
-                          <div className="p-3 bg-stone-900 rounded-xl border border-stone-800 text-[11px] text-stone-300 flex items-center gap-2">
-                            <Lock className="w-4 h-4 text-emerald-400 shrink-0" />
-                            <span><strong>লকআউট সুরক্ষা:</strong> ৫ বার ভুল চেষ্টায় ১ মিনিট লক</span>
-                          </div>
-                          <div className="p-3 bg-stone-900 rounded-xl border border-stone-800 text-[11px] text-stone-300 flex items-center gap-2">
-                            <Timer className="w-4 h-4 text-sky-400 shrink-0" />
-                            <span><strong>ইনঅ্যাক্টিভিটি লক:</strong> ১৫ মিনিট পর স্বয়ংক্রিয় লক</span>
-                          </div>
-                          <div className="p-3 bg-stone-900 rounded-xl border border-stone-800 text-[11px] text-stone-300 flex items-center gap-2">
-                            <Key className="w-4 h-4 text-amber-400 shrink-0" />
-                            <span><strong>এনক্রিপশন:</strong> ক্লাউড ফায়ারস্টোর এসএসএল</span>
-                          </div>
-                        </div>
-
-                        <div className="flex flex-col sm:flex-row items-center gap-3">
-                          <div className="w-full sm:w-80">
-                            <input 
-                              type="password"
-                              placeholder="নতুন মাস্টার পাসকোড দিন (কমপক্ষে ৬ অক্ষর)"
-                              value={newPasscodeInput}
-                              onChange={(e) => setNewPasscodeInput(e.target.value)}
-                              className="w-full bg-stone-900 border border-stone-800 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500 font-mono"
-                            />
-                          </div>
-
-                          <button
-                            type="button"
-                            disabled={isUpdatingPasscode || !newPasscodeInput.trim()}
-                            onClick={async () => {
-                              if (!newPasscodeInput.trim()) return;
-                              setIsUpdatingPasscode(true);
-                              const ok = await handleUpdateMasterPasscode(newPasscodeInput);
-                              setIsUpdatingPasscode(false);
-                              if (ok) setNewPasscodeInput('');
-                            }}
-                            className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white px-5 py-2.5 rounded-xl font-black text-xs transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm disabled:opacity-50"
-                          >
-                            <Key className="w-3.5 h-3.5" />
-                            <span>পাসকোড পরিবর্তন করুন</span>
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="flex justify-end mt-6">
-                        <button
-                          type="button"
-                          onClick={handleSaveSiteSettings}
-                          className="bg-[#d4a762] hover:bg-[#ffe082] text-stone-950 px-6.5 py-3 rounded-xl font-black text-xs transition-colors tracking-wide flex items-center gap-1.5 cursor-pointer hover:scale-102 active:scale-98 duration-102"
-                        >
-                          <Save className="w-4 h-4 shrink-0" />
-                          <span>পরিবর্তন সংরক্ষণ করুন (Save Site Info)</span>
-                        </button>
-                      </div>
-
-                    </div>
-                  </div>
-                )}
-
-              </div>
-            </motion.div>
-          )}
-
-        </div>
-      </section>
-      )}
 
       {/* FOOTER SECTION: Minimal display with address details & quick links */}
       <footer id="footer" className="bg-gradient-to-b from-[#1c1202] to-[#100a01] text-[#fffdfa] py-12 px-4 md:px-8 border-t border-[#d4a762]/20 text-left">
@@ -3534,9 +2692,6 @@ export default function App() {
           </div>
         </div>
       </footer>
-
-      {/* 4. PRODUCT LIGHTBOX MODAL */}
-      {renderProductLightbox()}
 
       {/* Dynamic Homepage Notice Box (Floating Bottom Toast Position) */}
       <HomepageNoticeBox settings={siteSettings} position="floating_bottom" />

@@ -56,6 +56,12 @@ export const AdminThemeColorManager: React.FC<AdminThemeColorManagerProps> = ({
   const [isSaving, setIsSaving] = useState(false);
   const [copiedHex, setCopiedHex] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (siteSettings.themeColors && typeof siteSettings.themeColors === 'object') {
+      setTheme({ ...DEFAULT_THEME_COLORS, ...siteSettings.themeColors });
+    }
+  }, [siteSettings.themeColors]);
+
   // Sync to live site as admin edits so they see changes immediately
   useEffect(() => {
     applyThemeColors(theme);

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Users, 
@@ -62,6 +62,32 @@ export const AdminCustomerPopupManager: React.FC<AdminCustomerPopupManagerProps>
   );
 
   const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    setEnabled(siteSettings.customerPopupEnabled !== false);
+    if (siteSettings.customerPopupCount !== undefined) setCount(siteSettings.customerPopupCount || '900+');
+    if (siteSettings.customerPopupTitle !== undefined) setTitle(siteSettings.customerPopupTitle || '');
+    if (siteSettings.customerPopupSubtitle !== undefined) setSubtitle(siteSettings.customerPopupSubtitle || '');
+    if (siteSettings.customerPopupBadge !== undefined) setBadge(siteSettings.customerPopupBadge || '🏆 গ্রাহক সন্তুষ্টি');
+    if (siteSettings.customerPopupRating !== undefined) setRating(siteSettings.customerPopupRating || '4.9 ★★★★★');
+    if (siteSettings.customerPopupBgGradient) setBgGradient(siteSettings.customerPopupBgGradient);
+    if (siteSettings.customerPopupBorderGradient) setBorderGradient(siteSettings.customerPopupBorderGradient);
+    if (siteSettings.customerPopupBorderStyle) setBorderStyle(siteSettings.customerPopupBorderStyle);
+    if (siteSettings.customerPopupPosition) setPosition(siteSettings.customerPopupPosition);
+    if (typeof siteSettings.customerPopupDelay === 'number') setDelay(siteSettings.customerPopupDelay);
+  }, [
+    siteSettings.customerPopupEnabled,
+    siteSettings.customerPopupCount,
+    siteSettings.customerPopupTitle,
+    siteSettings.customerPopupSubtitle,
+    siteSettings.customerPopupBadge,
+    siteSettings.customerPopupRating,
+    siteSettings.customerPopupBgGradient,
+    siteSettings.customerPopupBorderGradient,
+    siteSettings.customerPopupBorderStyle,
+    siteSettings.customerPopupPosition,
+    siteSettings.customerPopupDelay
+  ]);
 
   // Quick One-Click Presets
   const PRESET_COMBOS = [

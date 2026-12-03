@@ -138,7 +138,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
               <img
                 src={activeImage}
                 alt={product.nameBn}
-                className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-102"
+                className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.02]"
                 onError={(e) => handleProductImageError(e)}
                 referrerPolicy="no-referrer"
                 style={{ 
@@ -296,7 +296,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                 href={`https://wa.me/${whatsappNumber}?text=${whatsappMessage}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full flex items-center justify-center gap-2.5 bg-[#25D366] hover:bg-[#20ba59] active:scale-98 text-white font-black py-3.5 px-5 rounded-2xl shadow-md transition-all text-xs sm:text-sm cursor-pointer"
+                className="w-full flex items-center justify-center gap-2.5 bg-[#25D366] hover:bg-[#20ba59] active:scale-[0.98] text-white font-black py-3.5 px-5 rounded-2xl shadow-md transition-all text-xs sm:text-sm cursor-pointer"
               >
                 <MessageCircle className="w-5 h-5 text-white shrink-0" />
                 <span>WhatsApp এ সরাসরি অর্ডার ও মূল্য জানুন</span>
@@ -305,7 +305,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
               {/* Hotline Call Button */}
               <a
                 href={`tel:${dialNumber}`}
-                className="w-full flex items-center justify-center gap-2 bg-[#2c1d07] hover:bg-[#3d2708] active:scale-98 text-white font-bold py-3 px-4 rounded-xl text-xs sm:text-sm transition-colors cursor-pointer shadow-xs"
+                className="w-full flex items-center justify-center gap-2 bg-[#2c1d07] hover:bg-[#3d2708] active:scale-[0.98] text-white font-bold py-3 px-4 rounded-xl text-xs sm:text-sm transition-colors cursor-pointer shadow-xs"
               >
                 <Phone className="w-4 h-4 text-[#d4a762] shrink-0" />
                 <span>সরাসরি কল করুন: {displayPhone}</span>
@@ -315,7 +315,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
               <button
                 type="button"
                 onClick={onExit}
-                className="w-full flex items-center justify-center gap-2 bg-stone-100 hover:bg-stone-200 active:scale-98 text-stone-700 font-bold py-2.5 px-4 rounded-xl text-xs transition-colors cursor-pointer border border-stone-200"
+                className="w-full flex items-center justify-center gap-2 bg-stone-100 hover:bg-stone-200 active:scale-[0.98] text-stone-700 font-bold py-2.5 px-4 rounded-xl text-xs transition-colors cursor-pointer border border-stone-200"
               >
                 <ArrowLeft className="w-3.5 h-3.5 text-stone-600" />
                 <span>অন্যান্য পণ্য দেখতে বের হন</span>

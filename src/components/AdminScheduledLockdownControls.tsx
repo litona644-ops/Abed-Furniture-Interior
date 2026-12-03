@@ -79,7 +79,7 @@ export const AdminScheduledLockdownControls: React.FC<AdminScheduledLockdownCont
         <div className="p-4 sm:p-5 rounded-2xl bg-amber-500/[0.06] border border-amber-500/30 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-amber-500/20 pb-3">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping" />
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
               <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#ffb74d]">
                 Scheduled Lockdown Active ({siteSettings?.lockdownDuration?.toUpperCase() || '1H'})
               </span>

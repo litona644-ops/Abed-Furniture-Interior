@@ -252,8 +252,71 @@ apiRouter.get('/lockdown-status', (_req: Request, res: Response) => {
   });
 });
 
-// Admin Lockdown Control Endpoint
-apiRouter.post('/admin/lockdown', (req: Request, res: Response) => {
+import fs from 'fs';
+
+const TRUSTED_ADMIN_EMAILS = ['litona644@gmail.com', 'admin@abedfurniture.com'];
+
+function getFirebaseWebApiKey(): string {
+  if (process.env.FIREBASE_WEB_API_KEY) return process.env.FIREBASE_WEB_API_KEY;
+  if (process.env.VITE_FIREBASE_API_KEY) return process.env.VITE_FIREBASE_API_KEY;
+  try {
+    const configPath = path.resolve(__dirname, 'firebase-applet-config.json');
+    if (fs.existsSync(configPath)) {
+      const parsed = JSON.parse(fs.readFileSync(configPath, 'utf-8'));
+      if (parsed?.apiKey) return String(parsed.apiKey);
+    }
+  } catch {
+    // ignore
+  }
+  return '';
+}
+
+async function verifyAdminFirebaseToken(req: Request): Promise<{ ok: boolean; status: number; email?: string; error?: string }> {
+  const authHeader = req.headers.authorization || '';
+  const match = typeof authHeader === 'string' ? authHeader.match(/^Bearer\s+(.+)$/i) : null;
+  const idToken = match?.[1]?.trim();
+
+  if (!idToken) {
+    return { ok: false, status: 401, error: 'অনুমোদন টোকেন অনুপস্থিত। অনুগ্রহ করে এডমিন অ্যাকাউন্টে সাইন-ইন করুন।' };
+  }
+
+  const apiKey = getFirebaseWebApiKey();
+  if (!apiKey) {
+    return { ok: false, status: 500, error: 'Firebase API configuration missing on server.' };
+  }
+
+  try {
+    const resp = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(apiKey)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idToken })
+    });
+
+    if (!resp.ok) {
+      return { ok: false, status: 401, error: 'অবৈধ বা মেয়াদোত্তীর্ণ সেশন টোকেন। অনুগ্রহ করে আবার সাইন-ইন করুন।' };
+    }
+
+    const data = await resp.json() as { users?: Array<{ email?: string; emailVerified?: boolean }> };
+    const user = data?.users?.[0];
+    const email = (user?.email || '').toLowerCase();
+
+    if (!email || !TRUSTED_ADMIN_EMAILS.includes(email)) {
+      return { ok: false, status: 403, error: 'এই অ্যাকাউন্টটির এডমিন লকডাউন পরিবর্তনের অনুমতি নেই।' };
+    }
+
+    return { ok: true, status: 200, email };
+  } catch {
+    return { ok: false, status: 502, error: 'টোকেন যাচাই করা যায়নি।' };
+  }
+}
+
+// Admin Lockdown Control Endpoint (Protected by Server-Side Firebase ID Token Verification)
+apiRouter.post('/admin/lockdown', async (req: Request, res: Response) => {
+  const authResult = await verifyAdminFirebaseToken(req);
+  if (!authResult.ok) {
+    return res.status(authResult.status).json({ error: authResult.error });
+  }
+
   const { action, durationMs, durationValue, lockdownId } = req.body || {};
   const now = Date.now();
 

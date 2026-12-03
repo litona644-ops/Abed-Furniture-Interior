@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Bell, 
@@ -55,6 +55,30 @@ export const AdminNoticeManager: React.FC<AdminNoticeManagerProps> = ({
   const [dismissible, setDismissible] = useState<boolean>(siteSettings.noticeDismissible !== false);
 
   const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    setEnabled(siteSettings.noticeEnabled !== false);
+    if (siteSettings.noticeText !== undefined) setNoticeText(siteSettings.noticeText || '');
+    if (siteSettings.noticeSubtitle !== undefined) setSubtitle(siteSettings.noticeSubtitle || '');
+    if (siteSettings.noticeBadge !== undefined) setBadge(siteSettings.noticeBadge || '📢 বিশেষ নোটিশ');
+    if (siteSettings.noticeGradient) setGradient(siteSettings.noticeGradient);
+    if (siteSettings.noticePosition) setPosition(siteSettings.noticePosition);
+    if (siteSettings.noticeSize) setSize(siteSettings.noticeSize);
+    if (siteSettings.noticeAlign) setAlign(siteSettings.noticeAlign);
+    setBorderGlow(siteSettings.noticeBorderGlow !== false);
+    setDismissible(siteSettings.noticeDismissible !== false);
+  }, [
+    siteSettings.noticeEnabled,
+    siteSettings.noticeText,
+    siteSettings.noticeSubtitle,
+    siteSettings.noticeBadge,
+    siteSettings.noticeGradient,
+    siteSettings.noticePosition,
+    siteSettings.noticeSize,
+    siteSettings.noticeAlign,
+    siteSettings.noticeBorderGlow,
+    siteSettings.noticeDismissible
+  ]);
 
   // Quick Preset Templates for Instant One-Click Fill
   const PRESET_NOTICES = [

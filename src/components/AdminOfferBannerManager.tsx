@@ -244,7 +244,7 @@ export const AdminOfferBannerManager: React.FC<AdminOfferBannerManagerProps> = (
                   ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' 
                   : 'bg-stone-800 text-stone-400 border-stone-700'
               }`}>
-                <span className={`w-2 h-2 rounded-full ${isEnabled ? 'bg-emerald-400 animate-ping' : 'bg-stone-500'}`} />
+                <span className={`w-2 h-2 rounded-full ${isEnabled ? 'bg-emerald-400' : 'bg-stone-500'}`} />
                 <span>{isEnabled ? '🟢 LIVE ON HOMEPAGE' : '⚪ DISABLED / HIDDEN'}</span>
               </span>
             </div>

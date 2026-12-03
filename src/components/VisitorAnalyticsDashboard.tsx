@@ -132,33 +132,41 @@ export const VisitorAnalyticsDashboard: React.FC = () => {
     setTimeout(() => setCopiedIp(null), 2000);
   };
 
+  const sanitizeCsvCell = (val: string) => {
+    const str = String(val ?? '').replace(/"/g, '""');
+    const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+    return `"${safe}"`;
+  };
+
   const handleExportCSV = () => {
     const headers = ['ID', 'IP Address', 'Country', 'City', 'Device', 'Browser', 'OS', 'Visited Page', 'Referrer', 'Date Time'];
     const rows = filteredRecords.map(r => [
-      r.id,
-      r.ip,
-      r.country,
-      r.city || '',
-      r.device,
-      r.browser,
-      r.os,
-      `"${r.visitedPage}"`,
-      `"${r.referrer}"`,
-      new Date(r.timestamp).toISOString()
+      sanitizeCsvCell(r.id),
+      sanitizeCsvCell(r.ip),
+      sanitizeCsvCell(r.country),
+      sanitizeCsvCell(r.city || ''),
+      sanitizeCsvCell(r.device),
+      sanitizeCsvCell(r.browser),
+      sanitizeCsvCell(r.os),
+      sanitizeCsvCell(r.visitedPage),
+      sanitizeCsvCell(r.referrer),
+      sanitizeCsvCell(new Date(r.timestamp).toISOString())
     ]);
 
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
+    const csvString = [headers.join(','), ...rows.map(e => e.join(','))].join('\r\n');
+    const blob = new Blob(['\uFEFF' + csvString], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `visitor_analytics_${Date.now()}.csv`);
+    link.href = url;
+    link.download = `visitor_analytics_${Date.now()}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   return (
-    <div className="space-y-8 text-left font-sans text-stone-100">
+    <div className="space-y-8 text-left font-sans text-stone-100 tabular-nums">
       
       {/* ========================================================
           1. HEADER: VISITOR OVERVIEW & CONTROLS
@@ -166,8 +174,8 @@ export const VisitorAnalyticsDashboard: React.FC = () => {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
         <div>
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-[10.5px] font-mono uppercase tracking-wider mb-2">
-            <Radio className="w-3.5 h-3.5 animate-pulse text-emerald-400" />
-            <span>১০০% রিয়েল ভিজিটর লাইভ ট্র্যাকিং (Real Live Data — No Fake News)</span>
+            <Radio className="w-3.5 h-3.5 text-emerald-400" />
+            <span>১০০% রিয়েল ভিজিটর লাইভ ট্র্যাকিং (Real Live Data)</span>
           </div>
           <h2 className="text-2xl font-black text-white tracking-tight flex items-center gap-2">
             <span>Visitor Analytics Dashboard</span>

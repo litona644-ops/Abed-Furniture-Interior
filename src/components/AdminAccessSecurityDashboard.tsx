@@ -171,11 +171,11 @@ export const AdminAccessSecurityDashboard: React.FC<AdminAccessSecurityDashboard
               <Activity className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-black text-[#fdbf5e] font-outfit">
+          <p className="text-2xl font-black text-[#fdbf5e] font-outfit tabular-nums">
             {sessions.length}টি ডিভাইস সক্রিয়
           </p>
           <div className="flex items-center gap-1.5 mt-1">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+            <span className="w-2 h-2 rounded-full bg-emerald-400" />
             <span className="text-xs text-stone-300 font-bold">লাইভ কানেক্টেড সেশন</span>
           </div>
           <p className="text-[10.5px] text-stone-400 mt-2 leading-relaxed">
